@@ -323,8 +323,9 @@ python test_version.py
 | `run.bat` | 查找 Python 并启动本地服务 |
 | `test_*.py` | 测试套件 |
 
-## 开源与分享
+## 分享与许可
 
-- 本软件免费分享，遵循开源协议发布；具体协议与源码见 GitHub 仓库。
-- GitHub 仓库：待填写
+- 本软件免费分享，源码公开，采用 PolyForm Noncommercial 1.0.0 许可证：允许修改与再分发，仅限非商业用途。
+- 许可证全文见 [LICENSE](LICENSE)；界面使用的游戏素材版权归其权利方，见 [NOTICE.md](NOTICE.md)。
+- GitHub 仓库：https://github.com/Kolo-Lu/RON-ModManager
 - 作者：Kolo、DeepSeek V4.1 Flash 1214
