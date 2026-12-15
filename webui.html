@@ -1,0 +1,4102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>《严阵以待》模组管理器 · RON Mod Manager</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('ronmm_theme');
+      var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    } catch (e) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f2f5fa;
+    --card: #ffffff;
+    --line: #e2e8f2;
+    --line-soft: #eff2f8;
+    --text: #1b2437;
+    --muted: #6b778d;
+    --accent: #2f6fed;
+    --accent-dark: #2156c4;
+    --accent-soft: #eaf2ff;
+    --good: #0f8f6b;
+    --good-bg: #e6f8f1;
+    --warn: #a5670d;
+    --warn-bg: #fff5e2;
+    --danger: #c93c3c;
+    --danger-bg: #fdecec;
+    --shadow: 0 8px 28px rgba(22, 43, 86, 0.07);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image: url("/assets/ron-backdrop.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI",
+      "Microsoft YaHei", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .fatal {
+    max-width: 560px; margin: 18vh auto; padding: 28px 32px;
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .fatal h2 { margin: 0 0 8px; font-size: 20px; }
+  .fatal p { margin: 0; color: var(--muted); }
+
+  .page { max-width: 1560px; margin: 0 auto; padding: 0 22px 26px; min-height: 100%; display: flex; flex-direction: column; }
+  .hero {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; min-height: 136px; margin: 16px 0 14px; padding: 20px 24px;
+    border-radius: 18px; overflow: hidden; color: #fff;
+    background: #0b0d12 url("/assets/ron-hero.jpg") center 12% / cover no-repeat;
+    box-shadow: var(--shadow);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(5, 8, 14, .96) 0%, rgba(5, 8, 14, .80) 34%, rgba(5, 8, 14, .34) 70%, rgba(5, 8, 14, .42) 100%);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; flex-wrap: wrap; }
+  .brand-logo { height: 32px; width: auto; flex: 0 0 auto; display: block; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .35)); }
+  .brand-copy { min-width: 0; }
+  .brand-en { margin-bottom: 2px; color: rgba(255, 255, 255, .8); font-size: 12px; font-weight: 600; letter-spacing: 1.1px; text-shadow: 0 1px 6px rgba(0, 0, 0, .3); }
+  .brand-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .version-badge { display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; line-height: 1.6; letter-spacing: .2px; white-space: nowrap; }
+  .hero .version-badge { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .28); color: #fff; }
+  .unofficial-badge { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #7c0f1c; font-size: 11px; font-weight: 800; line-height: 1.6; letter-spacing: .3px; white-space: nowrap; }
+  .hero h1 { margin: 0; font-size: 22px; letter-spacing: 0.2px; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .25); }
+  .hero .sub { margin: 2px 0 0; color: rgba(255, 255, 255, .78); font-size: 12.5px; }
+  .hero .btn.ghost { color: rgba(255, 255, 255, .92); border-color: rgba(255, 255, 255, .3); background: rgba(5, 8, 14, .3); backdrop-filter: blur(4px); }
+  .hero .btn.ghost:hover { color: #fff; border-color: rgba(255, 255, 255, .55); background: rgba(5, 8, 14, .5); }
+
+  .layout { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px 20px 19px;
+  }
+  .card.grow { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 240px; }
+  .card-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .game-dir-title { display: flex; align-items: center; gap: 10px; }
+  .game-dir-thumb { height: 42px; width: auto; display: block; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(10, 20, 40, .12); }
+  h2 { margin: 0; font-size: 15px; letter-spacing: 0.2px; }
+  .muted { color: var(--muted); }
+  .hint { color: var(--muted); font-size: 12.5px; margin: 9px 0 0; word-break: break-all; }
+  .hidden { display: none !important; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+
+  .input {
+    width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid var(--line);
+    border-radius: 10px; background: #fbfcfe; color: var(--text); font: inherit; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .input:focus { border-color: #9dbcf8; box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.14); background: #fff; }
+  .dir-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dir-row .input { flex: 1 1 340px; }
+  .data-dir-edit { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .data-dir-edit > label { display: block; margin-bottom: 6px; }
+
+  .btn {
+    border: 1px solid var(--line); background: #fff; color: var(--text); font: inherit;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    transition: transform .06s, border-color .15s, background .15s, color .15s, box-shadow .15s;
+  }
+  .btn:hover { border-color: #c6d3e8; background: #f8faff; }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible, .candidate:focus-visible, .icon-btn:focus-visible { outline: 2px solid #8fb3fb; outline-offset: 2px; }
+  .btn:disabled { opacity: .48; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(47, 111, 237, .22); }
+  .btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn.ghost { background: transparent; }
+  .btn.small { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn.danger { color: var(--danger); border-color: #f0c4c4; }
+  .btn.danger:hover { background: var(--danger-bg); }
+  .btn.good { color: var(--good); border-color: #bfe8da; }
+  .btn.good:hover { background: var(--good-bg); }
+  .btn.warn { color: var(--warn); border-color: #efd8b0; }
+  .btn.warn:hover { background: var(--warn-bg); }
+
+  .dropzone {
+    border: 2px dashed #c6d7f2; border-radius: 12px; background: #f8fbff;
+    padding: 22px 18px; text-align: center; cursor: pointer; outline: none;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone.drag { transform: scale(1.005); }
+  .dz-icon {
+    width: 32px; height: 32px; margin: 0 auto 8px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--accent); font-size: 21px; line-height: 1;
+    background: #e7f0ff; border: 1px solid #cfe0fb;
+  }
+  .dz-title { font-weight: 600; }
+  .dz-title .link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .dz-sub { margin: 6px auto 0; max-width: 620px; color: var(--muted); font-size: 12.5px; }
+  .notice { margin-top: 11px; color: var(--muted); font-size: 12.5px; }
+
+  .candidates { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .candidate {
+    text-align: left; font: 12.5px ui-monospace, "Cascadia Mono", Consolas, monospace;
+    padding: 8px 11px; border: 1px solid var(--line); background: #fff; border-radius: 9px;
+    cursor: pointer; word-break: break-all; color: var(--text);
+  }
+  .candidate:hover { border-color: #a9c4f5; background: var(--accent-soft); }
+
+  .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .list-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .list-filter { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; align-self: center; }
+  .list-filter input { accent-color: var(--accent); margin: 0; }
+  .browser-translate-hint { margin: 2px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .list-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .table-wrap { margin-top: 12px; overflow: auto; flex: 1 1 auto; }
+  table.mods { width: 100%; min-width: 940px; border-collapse: collapse; }
+  .mods th {
+    text-align: left; font-weight: 600; font-size: 12px; color: var(--muted);
+    padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap;
+    background: #fbfcfe;
+  }
+  .mods td { padding: 11px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+  .mods tr:last-child td { border-bottom: none; }
+  .mods .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mods th.num { text-align: right; }
+  .mod-name { font-weight: 600; word-break: break-word; }
+  .missing { margin-top: 3px; color: var(--warn); font-size: 11.5px; }
+  .mods .src { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12.5px; }
+  .mods .nowrap { white-space: nowrap; }
+  .row-actions { white-space: nowrap; text-align: right; }
+  .actions-head { text-align: right !important; }
+  .empty { text-align: center; color: var(--muted); padding: 38px 12px !important; }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .badge.on { color: var(--good); background: var(--good-bg); }
+  .badge.off { color: #6b778d; background: #eef1f6; }
+
+  .foot { margin-top: 14px; padding: 10px 12px; color: var(--muted); font-size: 12px; word-break: break-all; display: flex; flex-direction: column; gap: 4px; background: rgba(255, 255, 255, .72); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(6px); }
+  .foot-legal { font-size: 11.5px; line-height: 1.55; }
+
+  /* modal / overlay / toast */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    background: rgba(18, 28, 48, 0.46); padding: 20px;
+  }
+  .modal {
+    width: min(700px, 100%); max-height: 86vh; background: #fff; border-radius: 16px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 70px rgba(10, 22, 46, 0.35);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 20px; border-bottom: 1px solid var(--line); }
+  .modal-head h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+  .icon-btn { border: none; background: transparent; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 8px; }
+  .icon-btn:hover { background: #f2f5fa; color: var(--text); }
+  .modal-body { padding: 16px 20px 18px; overflow: auto; }
+  .modal-body p { margin: 0 0 10px; }
+  .modal-body h4 { margin: 16px 0 7px; font-size: 13px; color: #33415c; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); background: #fbfcfe; }
+  .plan-stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .dl-box { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid #dbe8fb; border-radius: 12px; background: #f6f9fe; }
+  .dl-box-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .dl-box-head strong { font-size: 14px; color: #263a5e; }
+  .dl-box p { margin: 6px 0; color: #3b4a63; font-size: 12.5px; line-height: 1.55; }
+  .dl-steps { margin: 6px 0 8px 18px; padding: 0; color: #3b4a63; font-size: 12.5px; line-height: 1.55; }
+  .dl-steps li { margin: 2px 0; }
+  .dl-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .dl-actions .hint { margin: 0; }
+  .dl-note { color: var(--muted) !important; font-size: 12px !important; }
+  .dl-advanced, .compat-details { margin-top: 10px; }
+  .dl-advanced > summary, .compat-details > summary { cursor: pointer; }
+  a.btn-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; background: #eef3fb; color: #3a4a66; font-size: 12px; font-weight: 600; }
+  .file-list { border: 1px solid var(--line); border-radius: 10px; background: #f8fafd; padding: 6px 11px; max-height: 240px; overflow: auto; }
+  .file-row { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; border-bottom: 1px dashed #e6ebf3; font: 12px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .file-row:last-child { border-bottom: none; }
+  .file-row > span:first-child { word-break: break-all; }
+  .file-row > span:last-child { flex: none; }
+  .detail-list, .skip-list { border: 1px solid var(--line); border-radius: 10px; background: #f8fafd; padding: 6px 11px; max-height: 190px; overflow: auto; }
+  .item { padding: 5px 0; border-bottom: 1px dashed #e6ebf3; font-size: 12.5px; word-break: break-all; color: #3c4b64; }
+  .item:last-child { border-bottom: none; }
+  .skip-row { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-bottom: 1px dashed #e6ebf3; }
+  .skip-row:last-child { border-bottom: none; }
+  .skip-path { font: 12px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; word-break: break-all; color: #36435b; }
+  .skip-reason { font-size: 12px; color: var(--muted); word-break: break-word; }
+  .error-text { color: var(--danger); font-weight: 600; white-space: pre-wrap; word-break: break-word; }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+    background: rgba(244, 247, 252, 0.76); backdrop-filter: blur(3px); padding: 20px;
+  }
+  .busy-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 26px; box-shadow: var(--shadow); text-align: center; min-width: 250px; max-width: 440px; }
+  .spinner { width: 26px; height: 26px; margin: 0 auto 11px; border-radius: 50%; border: 3px solid #dbe6f8; border-top-color: var(--accent); animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #busyText { font-size: 13px; word-break: break-all; }
+  .bar-wrap { height: 6px; margin-top: 11px; border-radius: 999px; background: #e6edf9; overflow: hidden; }
+  .bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #5b9bff, #2563eb); transition: width .12s linear; }
+
+  #toast-root { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; width: min(92vw, 640px); }
+  .toast { padding: 9px 15px; border-radius: 10px; color: #fff; background: #23304a; font-size: 13px; box-shadow: 0 8px 24px rgba(10, 22, 46, .25); text-align: center; animation: toastin .16s ease-out; word-break: break-word; }
+  .toast.ok { background: #0f7d61; }
+  .toast.error { background: #b53737; }
+  @keyframes toastin { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
+  /* 标签页 / 版本 / 兼容性 / N 网检索 / 设置 / 启动实测 */
+  .tabs { display: flex; gap: 4px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(8, 11, 18, .55); overflow-x: auto; backdrop-filter: blur(8px); }
+  .tab-btn { background: none; border: none; border-bottom: 3px solid transparent; padding: 9px 15px; cursor: pointer; font: inherit; font-weight: 600; color: rgba(255, 255, 255, .78); border-radius: 8px 8px 0 0; white-space: nowrap; text-shadow: 0 1px 4px rgba(0, 0, 0, .55); }
+  .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, .10); }
+  .tab-btn.active { color: #fff; border-bottom-color: #6fa8ff; }
+  .tab-panel { display: flex; flex-direction: column; gap: 14px; }
+  .game-build { margin-top: 9px; padding: 8px 11px; border-radius: 9px; background: #f6f9fe; border: 1px solid #e3ecfa; color: #3b4a63; font-size: 12.5px; line-height: 1.55; word-break: break-word; }
+  .game-build strong { color: #263a5e; }
+  .game-build-row { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
+  .game-build-info { flex: 1 1 auto; min-width: 0; }
+  .game-build-action { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .game-build-action .btn { white-space: nowrap; }
+  .game-build-action .hint { margin: 0; text-align: right; font-size: 11px; }
+  .official-note { margin-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+  .version-target-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 7px; }
+  .version-target-row label { color: #40516c; font-size: 12px; font-weight: 600; }
+  .version-target-row .input { width: auto; min-width: 190px; max-width: 100%; flex: 0 1 auto; padding: 6px 9px; font-size: 12.5px; border-radius: 8px; }
+  .version-target-row .hint { margin: 0; font-size: 11.5px; }
+  .inline-warn { color: #9a5d08; }
+  .tone-green { color: #0f7d61; background: #e6f8f1; }
+  .tone-amber { color: #9a5d08; background: #fff5e2; }
+  .tone-red { color: #b33333; background: #fdecec; }
+  .tone-gray { color: #5b6778; background: #eef1f6; }
+  .compat-btn { border: none; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .compat-btn:hover { filter: brightness(.97); }
+  .compat-btn:focus-visible { outline: 2px solid #8fb3fb; outline-offset: 2px; }
+  table.mods { min-width: 1080px; }
+  .row-actions .btn + .btn { margin-left: 3px; }
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .search-row .query { flex: 1 1 320px; }
+  .search-row select.input { flex: 0 0 auto; width: auto; min-width: 120px; }
+  .category-toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .category-caret { color: var(--muted); font-size: 11px; line-height: 1; }
+  .category-panel { margin-top: 10px; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .category-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .category-panel-title { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .4px; }
+  .category-clear { border: none; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 4px; }
+  .category-clear:hover { text-decoration: underline; }
+  .category-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 14px; max-height: 320px; overflow: auto; padding-right: 4px; }
+  .category-option { display: flex; align-items: flex-start; gap: 8px; padding: 5px 6px; border-radius: 7px; cursor: pointer; min-width: 0; }
+  .category-option:hover { background: var(--accent-soft); }
+  .category-option input { flex: 0 0 auto; margin: 3px 0 0; accent-color: var(--accent); }
+  .category-label { flex: 1 1 auto; min-width: 0; line-height: 1.45; }
+  .category-en { color: var(--muted); font-size: 11.5px; }
+  .category-count { flex: 0 0 auto; color: var(--muted); font-size: 11.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+  .results { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .nresult { display: flex; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fcfdff; }
+  .nthumb { width: 96px; height: 64px; border-radius: 8px; background: #e8eef8; overflow: hidden; flex: 0 0 96px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; }
+  .nthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .nmain { min-width: 0; flex: 1; }
+  .ntop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .nlink { border: none; background: none; padding: 0; margin: 0; font: inherit; font-weight: 700; color: #1d3f8f; cursor: pointer; text-align: left; font-size: 14.5px; }
+  .nlink:hover { text-decoration: underline; }
+  .nmeta { color: var(--muted); font-size: 12px; margin-top: 3px; line-height: 1.55; }
+  .nsummary { margin: 6px 0 8px; color: #3a4a63; font-size: 13px; line-height: 1.55; word-break: break-word; }
+  .nactions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .nactions a { font-size: 12.5px; color: var(--accent); text-decoration: none; }
+  .nactions a:hover { text-decoration: underline; }
+  .nexus-empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .result-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+  .result-tools .pager { margin-left: 0; }
+  .view-switch { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--card); flex: 0 0 auto; }
+  .view-btn { border: none; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; padding: 6px 10px; cursor: pointer; }
+  .view-btn + .view-btn { border-left: 1px solid var(--line); }
+  .view-btn:hover { color: var(--text); background: var(--accent-soft); }
+  .view-btn.active { color: #fff; background: var(--accent); font-weight: 600; }
+  .results.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .results.grid .nexus-empty { grid-column: 1 / -1; }
+  .results.grid .nresult { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; background: var(--card); }
+  .results.grid .nthumb { width: 100%; height: 150px; flex: 0 0 auto; border-radius: 0; }
+  .results.grid .nmain { display: flex; flex-direction: column; flex: 1 1 auto; padding: 12px 14px 14px; }
+  .results.grid .nactions { margin-top: auto; padding-top: 8px; }
+  .results.grid .nsummary { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .results.grid .nresult:hover { border-color: #a9c4f5; box-shadow: 0 8px 22px rgba(24, 50, 100, .08); }
+  .installed-results { margin-top: 12px; }
+  .installed-results .nthumb { width: 160px; height: 100px; flex: 0 0 160px; border: 1px solid var(--line); border-radius: 10px; background: #e8eef8; }
+  .installed-results .nmain { display: flex; flex-direction: column; min-width: 0; }
+  .installed-name { font-weight: 700; font-size: 14.5px; line-height: 1.35; color: var(--text); word-break: break-word; }
+  .installed-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .installed-badges a.pill { text-decoration: none; }
+  .installed-source { margin-top: 4px; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .installed-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+  .installed-select-all { margin-left: 4px; }
+  .installed-title-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+  .installed-title-row .installed-name { flex: 1 1 auto; min-width: 0; }
+  .mod-select { width: 15px; height: 15px; flex: 0 0 auto; margin: 3px 0 0; padding: 0; accent-color: var(--accent); cursor: pointer; }
+  .installed-card.selected { border-color: #a9c4f5; box-shadow: 0 0 10px rgba(47, 111, 237, .12); }
+  .installed-group-test { margin-top: 10px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: #f6f9fe; color: #3b4a63; font-size: 12.5px; line-height: 1.55; }
+  .scan-groups { margin-top: 10px; max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .scan-group { display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .scan-group:last-child { border-bottom: none; }
+  .scan-group input { width: 15px; height: 15px; flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--accent); }
+  .scan-group-main { min-width: 0; flex: 1; }
+  .scan-group-name { display: block; font-weight: 600; word-break: break-all; }
+  .scan-group-meta { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+  .mod-cover-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 1px solid var(--line); cursor: pointer; font: inherit; color: var(--muted); text-align: center; background: #e8eef8; position: relative; overflow: hidden; }
+  .mod-cover-btn:hover { border-color: #a9c4f5; background: var(--accent-soft); color: var(--accent-dark); }
+  .mod-cover-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mod-cover-plus { font-size: 22px; line-height: 1; font-weight: 300; }
+  .mod-cover-edit { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 4px; background: rgba(5, 8, 14, .62); color: #fff; font-size: 11px; text-align: center; }
+  .installed-results.grid .nthumb { width: 100%; height: 160px; flex: 0 0 auto; border-radius: 0; border-left: 0; border-right: 0; border-top: 0; }
+  .installed-results.grid .nmain { padding: 12px 14px 14px; }
+  .installed-results.grid .installed-actions { margin-top: auto; padding-top: 8px; }
+  .installed-results.grid .empty { grid-column: 1 / -1; }
+  #installedMods.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .results-footer { display: flex; justify-content: flex-end; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+  .results-footer .pager { margin-left: 0; }
+  .pager { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .desc-wrap { max-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: #f8fafd; padding: 10px 12px; margin: 10px 0; }
+  .desc-text { white-space: pre-wrap; word-break: break-word; font-size: 12.5px; color: #394860; line-height: 1.55; }
+  .nfile { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e4eaf3; flex-wrap: wrap; }
+  .nfile:last-child { border-bottom: none; }
+  .nfile-main { min-width: 180px; flex: 1; }
+  .nfile-name { font-weight: 600; font-size: 13px; word-break: break-word; }
+  .nfile-meta { color: var(--muted); font-size: 12px; margin-top: 2px; word-break: break-word; }
+  .nfile-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .autolink-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .autolink-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .autolink-thumb { width: 96px; height: 64px; flex: 0 0 96px; object-fit: cover; border-radius: 8px; background: #e8eef8; }
+  .autolink-main { min-width: 0; flex: 1; }
+  .autolink-summary { margin: 3px 0 6px; color: var(--muted); font-size: 12px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .autolink-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .autolink-actions a { color: var(--accent); font-size: 12.5px; text-decoration: none; }
+  .autolink-actions a:hover { text-decoration: underline; }
+  .reason-list { margin: 6px 0 0; padding-left: 18px; color: #46556f; font-size: 12.5px; }
+  .reason-list li { margin: 3px 0; }
+  .checkline { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; font-size: 13px; }
+  .checkline input { margin-top: 3px; }
+  .api-state { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .modal-body a { color: var(--accent); }
+  #test-overlay { z-index: 70; align-items: center; }
+  .test-box { width: min(600px, 100%); max-width: 600px; max-height: 88vh; overflow: auto; text-align: left; padding: 20px 22px; }
+  .test-box h3 { margin: 0 0 4px; font-size: 16px; }
+  .test-head { display: flex; align-items: center; gap: 10px; }
+  .test-head .spinner { margin: 0; width: 20px; height: 20px; border-width: 2px; flex: 0 0 20px; }
+  .test-mod { font-size: 13px; color: var(--muted); margin: 6px 0 10px; word-break: break-all; }
+  .test-info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0; font-size: 12.5px; }
+  .test-info .k { color: var(--muted); white-space: nowrap; }
+  .test-info .v { word-break: break-word; }
+  .test-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .test-note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.55; }
+  .test-final { text-align: center; padding: 8px 0 2px; }
+  .test-final h4 { margin: 0 0 6px; font-size: 15px; }
+  .test-list { margin: 8px 0 0; font-size: 12px; color: #46556f; }
+  .test-list .item { font-size: 12px; }
+  #aiProvider { flex: 0 0 130px; }
+  #aiBaseUrl { flex: 1 1 240px; }
+  #aiModel { flex: 1 1 160px; }
+  .ai-reason { margin: 6px 0 2px; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: 12.5px; color: #3a4a63; line-height: 1.55; }
+  .ai-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+  /* 黑夜模式 */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0c111a;
+    --card: #151c29;
+    --line: #2a3547;
+    --line-soft: #202a3a;
+    --text: #e6edf8;
+    --muted: #96a4ba;
+    --accent: #5b8ff5;
+    --accent-dark: #3d6fd8;
+    --accent-soft: #1b2b46;
+    --good: #63d6b1;
+    --good-bg: #12362b;
+    --warn: #f1b55f;
+    --warn-bg: #3a2c17;
+    --danger: #ff8b8b;
+    --danger-bg: #432024;
+    --shadow: 0 10px 34px rgba(0, 0, 0, .38);
+  }
+  :root[data-theme="dark"] body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(180deg, rgba(8, 11, 18, .72), rgba(8, 11, 18, .84)),
+      radial-gradient(1100px 420px at 12% -10%, rgba(21, 37, 60, .45) 0%, rgba(21, 37, 60, 0) 62%),
+      radial-gradient(900px 400px at 100% 0%, rgba(17, 40, 58, .45) 0%, rgba(17, 40, 58, 0) 60%),
+      url("/assets/ron-backdrop.jpg");
+    background-position: center, 12% -10%, 100% 0, center;
+    background-size: auto, auto, auto, cover;
+    background-repeat: no-repeat;
+    background-attachment: scroll, scroll, scroll, fixed;
+  }
+  :root[data-theme="dark"] .foot { background: rgba(21, 28, 41, .78); }
+  :root[data-theme="dark"] .fatal,
+  :root[data-theme="dark"] .busy-box,
+  :root[data-theme="dark"] .modal { background: var(--card); }
+  :root[data-theme="dark"] .input,
+  :root[data-theme="dark"] .btn,
+  :root[data-theme="dark"] .candidate { background: #1b2433; border-color: var(--line); color: var(--text); }
+  :root[data-theme="dark"] .input::placeholder { color: #7f8da4; }
+  :root[data-theme="dark"] .input:focus { background: #1f2a3d; border-color: #527fdb; }
+  :root[data-theme="dark"] .btn:hover { background: #222e42; border-color: #3b4c68; }
+  :root[data-theme="dark"] .btn.ghost { background: transparent; }
+  :root[data-theme="dark"] .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme="dark"] .btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  :root[data-theme="dark"] .hero .btn.ghost { color: rgba(255, 255, 255, .92); border-color: rgba(255, 255, 255, .3); background: rgba(5, 8, 14, .3); }
+  :root[data-theme="dark"] .hero .btn.ghost:hover { color: #fff; border-color: rgba(255, 255, 255, .55); background: rgba(5, 8, 14, .5); }
+  :root[data-theme="dark"] .btn.danger { border-color: #67343a; color: #ff9a9a; }
+  :root[data-theme="dark"] .btn.good { border-color: #26614f; color: #7ae0c0; }
+  :root[data-theme="dark"] .btn.warn { border-color: #665026; color: #f1c27a; }
+  :root[data-theme="dark"] .btn.danger:hover { background: #361d21; }
+  :root[data-theme="dark"] .btn.good:hover { background: #173328; }
+  :root[data-theme="dark"] .btn.warn:hover { background: #332914; }
+  :root[data-theme="dark"] .dropzone { background: #111927; border-color: #33445f; }
+  :root[data-theme="dark"] .dropzone:hover,
+  :root[data-theme="dark"] .dropzone.drag { background: var(--accent-soft); border-color: var(--accent); }
+  :root[data-theme="dark"] .dz-icon { background: #1a2a44; border-color: #2d456b; }
+  :root[data-theme="dark"] .mods th { background: #182131; color: var(--muted); }
+  :root[data-theme="dark"] .badge.off { color: #aab6c9; background: #253044; }
+  :root[data-theme="dark"] .icon-btn:hover { background: #202c3f; }
+  :root[data-theme="dark"] .game-build { background: #111a29; border-color: #26364e; color: #c0cee3; }
+  :root[data-theme="dark"] .game-build strong { color: #e6eefb; }
+  :root[data-theme="dark"] .version-target-row label { color: #c6d4e9; }
+  :root[data-theme="dark"] .inline-warn { color: #f0b45c; }
+  :root[data-theme="dark"] .tone-green { color: #7fe0c0; background: #12382f; }
+  :root[data-theme="dark"] .tone-amber { color: #f1c47a; background: #3a2c17; }
+  :root[data-theme="dark"] .tone-red { color: #ff9a9a; background: #432024; }
+  :root[data-theme="dark"] .tone-gray { color: #aab6c9; background: #253044; }
+  :root[data-theme="dark"] .nresult { background: #111a29; border-color: var(--line); }
+  :root[data-theme="dark"] .results.grid .nresult { background: var(--card); }
+  :root[data-theme="dark"] .nthumb { background: #1d293c; }
+  :root[data-theme="dark"] .autolink-thumb { background: #1d293c; }
+  :root[data-theme="dark"] .nlink { color: #9dc0ff; }
+  :root[data-theme="dark"] .nsummary { color: #c4d0e3; }
+  :root[data-theme="dark"] .results.grid .nresult:hover { border-color: #527fdb; box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+  :root[data-theme="dark"] .desc-wrap,
+  :root[data-theme="dark"] .file-list,
+  :root[data-theme="dark"] .detail-list,
+  :root[data-theme="dark"] .skip-list { background: #111a29; border-color: var(--line); color: #c5d2e6; }
+  :root[data-theme="dark"] .desc-text,
+  :root[data-theme="dark"] .item,
+  :root[data-theme="dark"] .reason-list,
+  :root[data-theme="dark"] .skip-path,
+  :root[data-theme="dark"] .test-list { color: #c5d2e6; }
+  :root[data-theme="dark"] .nfile,
+  :root[data-theme="dark"] .file-row,
+  :root[data-theme="dark"] .item,
+  :root[data-theme="dark"] .skip-row { border-bottom-color: #2a3547; }
+  :root[data-theme="dark"] select.input option { background: #151c29; color: var(--text); }
+  :root[data-theme="dark"] .pill { background: #22314b; color: #c7d5ea; }
+  :root[data-theme="dark"] .modal-body h4 { color: #d2deef; }
+  :root[data-theme="dark"] .dl-box { background: #111a29; border-color: #26364e; }
+  :root[data-theme="dark"] .dl-box-head strong { color: #e6eefb; }
+  :root[data-theme="dark"] .dl-box p,
+  :root[data-theme="dark"] .dl-steps { color: #c0cee3; }
+  :root[data-theme="dark"] .modal-actions { background: #111927; }
+  :root[data-theme="dark"] .modal-backdrop { background: rgba(3, 7, 14, .7); }
+  :root[data-theme="dark"] .overlay { background: rgba(5, 9, 16, .74); }
+  :root[data-theme="dark"] .spinner { border-color: #27364d; border-top-color: var(--accent); }
+  :root[data-theme="dark"] .bar-wrap { background: #223047; }
+  :root[data-theme="dark"] .ai-reason { color: #c4d0e3; }
+  :root[data-theme="dark"] .candidate:hover { border-color: var(--accent); }
+  :root[data-theme="dark"] .installed-card.selected { border-color: #527fdb; }
+  :root[data-theme="dark"] .installed-group-test { background: #111a29; border-color: #26364e; color: #c0cee3; }
+
+  @media (max-width: 720px) {
+    .page { padding: 0 12px 18px; }
+    .hero { min-height: 0; margin: 12px 0 14px; padding: 16px; }
+    .hero::before { background: linear-gradient(180deg, rgba(5, 8, 14, .88), rgba(5, 8, 14, .68)); }
+    .brand-logo { height: 26px; }
+    .game-dir-thumb { height: 34px; }
+    .card { padding: 15px 14px 16px; }
+    .list-actions { width: 100%; }
+    .dir-row .btn { flex: 1 1 auto; }
+    .dz-sub { font-size: 12px; }
+    .nresult { flex-direction: column; }
+    .nthumb { width: 100%; flex-basis: auto; height: 120px; }
+    .installed-results .nthumb { width: 100%; height: 140px; flex-basis: auto; }
+    .pager { margin-left: 0; }
+    .game-build-row { flex-direction: column; align-items: stretch; }
+    .game-build-action { align-items: stretch; width: 100%; }
+    .game-build-action .btn { width: 100%; }
+    .game-build-action .hint { text-align: left; }
+    .result-tools { width: 100%; justify-content: space-between; }
+  }
+
+  @media (max-width: 1220px) {
+    .results.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 980px) {
+    .results.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .results.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .results.grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 1220px) {
+    #installedMods.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 980px) {
+    #installedMods.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    #installedMods.grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="brand">
+      <img class="brand-logo" src="/assets/ron-logo.png" alt="Ready or Not">
+      <div class="brand-copy">
+        <div class="brand-en">RON Mod Manager</div>
+        <div class="brand-head">
+          <h1>《严阵以待》模组管理器</h1>
+          <span id="appVersionTop" class="version-badge" title="当前版本">v—</span>
+          <span class="unofficial-badge">非官方工具</span>
+        </div>
+        <p class="sub">Ready or Not 专用 · 本地网页 · 对接 N 网</p>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button id="btnTheme" class="btn ghost small" title="切换深色或浅色模式">深色模式</button>
+      <button id="btnShutdown" class="btn ghost small" title="关闭本地服务">退出程序</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="card-title">
+        <div class="game-dir-title">
+          <img class="game-dir-thumb" src="/assets/ron-header.jpg" alt="">
+          <h2>游戏目录</h2>
+        </div>
+        <span class="muted">Ready or Not 安装位置</span>
+      </div>
+      <div class="dir-row">
+        <input id="gameDir" class="input" type="text" spellcheck="false" autocomplete="off"
+               placeholder="例如 D:\SteamLibrary\steamapps\common\Ready Or Not">
+        <button id="btnApplyDir" class="btn primary">应用</button>
+        <button id="btnBrowseDir" class="btn">浏览…</button>
+        <button id="btnDetect" class="btn">自动检测</button>
+      </div>
+      <div id="dirHint" class="hint"></div>
+      <div id="candidates" class="candidates hidden"></div>
+      <div id="gameBuild" class="game-build hidden"></div>
+    </section>
+
+    <nav class="tabs" id="tabsNav" aria-label="功能区">
+      <button class="tab-btn active" data-tab="library">已安装模组</button>
+      <button class="tab-btn" data-tab="nexus">N 网检索</button>
+      <button class="tab-btn" data-tab="modpack">整合包</button>
+      <button class="tab-btn" data-tab="settings">设置</button>
+    </nav>
+
+    <div id="tab-library" class="tab-panel">
+    <section class="card">
+      <div class="card-title">
+        <h2>导入模组</h2>
+        <span class="muted">.zip / .7z / .rar / .pak / .utoc / .ucas</span>
+      </div>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="选择或拖入模组文件">
+        <div class="dz-icon" aria-hidden="true">＋</div>
+        <div class="dz-title">把模组包拖到这里，或 <span class="link">点击选择文件</span></div>
+        <div class="dz-sub">支持多选；.pak 类文件会放进 Content/Paks/~mods，可执行文件与配置文件会被跳过并提示</div>
+      </div>
+      <input id="fileInput" type="file" multiple
+             accept=".zip,.7z,.rar,.pak,.utoc,.ucas" hidden>
+      <div class="notice">安装前会先展示文件清单让你确认；关掉游戏再装 / 卸模组。</div>
+    </section>
+
+    <section class="card grow">
+      <div class="list-head">
+        <div class="list-title">
+          <h2>已安装模组</h2>
+          <span id="countText" class="muted">—</span>
+          <label class="list-filter installed-select-all" title="勾选全部后可用于批量核对或组合启动实测">
+            <input id="installedSelectAll" type="checkbox" disabled>
+            <span>全选</span>
+          </label>
+        </div>
+        <div class="result-tools">
+          <div class="view-switch" role="group" aria-label="已安装模组布局">
+            <button class="view-btn active" id="installedListView" type="button" data-view="list" aria-pressed="true" title="列表布局">列表</button>
+            <button class="view-btn" id="installedGridView" type="button" data-view="grid" aria-pressed="false" title="网格布局">网格</button>
+          </div>
+          <div class="list-actions">
+            <button id="btnCheckSelected" class="btn small" disabled title="刷新模组的 N 网信息与兼容性">核对全部</button>
+            <button id="btnBootSelected" class="btn small" disabled title="临时只启用模组，启动一次组合实测（不是逐个隔离）">实测全部</button>
+            <button id="btnEnableAll" class="btn small">启用全部</button>
+            <button id="btnDisableAll" class="btn small">禁用全部</button>
+            <button id="btnOpenMods" class="btn small">打开 ~mods 文件夹</button>
+            <button id="btnScanMods" class="btn small" title="扫描 ~mods 中已有但未登记的模组文件">扫描 ~mods</button>
+            <button id="btnRefresh" class="btn small">刷新</button>
+          </div>
+        </div>
+      </div>
+      <div id="installedGroupTest" class="installed-group-test hidden"></div>
+      <div id="installedMods" class="results installed-results">
+        <div class="empty">还没有安装模组。可以从 N 网检索安装，或导入一个压缩包。</div>
+      </div>
+    </section>
+    </div>
+
+    <div id="tab-nexus" class="tab-panel hidden">
+      <section class="card">
+        <div class="card-title">
+          <h2>AI 找模组</h2>
+          <span class="muted">DeepSeek / OpenAI 格式 · 在“设置”里配置</span>
+        </div>
+        <div class="search-row">
+          <input id="aiFindPrompt" class="input query" type="text" maxlength="500" spellcheck="false" autocomplete="off"
+                 placeholder="描述你想要的效果：真实枪械手感、性能优化、联机可用、不要二次元…">
+          <button id="btnAiFind" class="btn primary">AI 帮我找</button>
+        </div>
+        <div id="aiFindHint" class="hint">AI 会生成英文搜索词、读取真实的 N 网搜索结果、给出中文推荐和分类；不会凭空编造模组。首次使用请先在“设置”里配置 AI。</div>
+        <div id="aiFindResult" class="results hidden"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>N 网检索</h2>
+          <span class="muted">Ready or Not · 浏览与检索不需要 API Key</span>
+        </div>
+        <div class="search-row">
+          <input id="nexusQuery" class="input query" type="text" spellcheck="false" autocomplete="off"
+                 placeholder="搜索名字或描述，例如 tactical、weapon、swat">
+          <select id="nexusSort" class="input" aria-label="排序"></select>
+          <button id="nexusCategoryToggle" class="btn category-toggle" type="button"
+                  aria-expanded="false" aria-controls="nexusCategoryPanel">
+            <span id="nexusCategorySummary">全部分类</span>
+            <span class="category-caret" aria-hidden="true">▾</span>
+          </button>
+          <button id="nexusLanguageToggle" class="btn category-toggle" type="button"
+                  aria-expanded="false" aria-controls="nexusLanguagePanel">
+            <span id="nexusLanguageSummary">全部语言</span>
+            <span class="category-caret" aria-hidden="true">▾</span>
+          </button>
+          <button id="btnNexusSearch" class="btn primary">搜索</button>
+          <button id="btnAiClassify" class="btn" disabled title="用 AI 给当前搜索结果加中文分类和摘要">AI 分类当前结果</button>
+        </div>
+        <div id="nexusCategoryPanel" class="category-panel hidden" role="group" aria-label="分类筛选">
+          <div class="category-panel-head">
+            <span class="category-panel-title">分类</span>
+            <button id="nexusCategoryClear" class="category-clear" type="button">清除选择</button>
+          </div>
+          <div id="nexusCategoryOptions" class="category-options"></div>
+        </div>
+        <div id="nexusLanguagePanel" class="category-panel hidden" role="group" aria-label="语言支持筛选">
+          <div class="category-panel-head">
+            <span class="category-panel-title">语言支持</span>
+            <button id="nexusLanguageClear" class="category-clear" type="button">清除选择</button>
+          </div>
+          <div id="nexusLanguageOptions" class="category-options"></div>
+        </div>
+        <div id="nexusHint" class="hint"></div>
+      </section>
+
+      <section class="card grow">
+        <div class="list-head">
+          <div class="list-title">
+            <h2>搜索结果</h2>
+            <span id="nexusCount" class="muted">尚未搜索</span>
+            <label class="list-filter" title="用 N 网描述全文搜索近似筛选：描述中必须出现常见中文；不能保证 100% 覆盖">
+              <input id="nexusChineseOnly" type="checkbox">
+              <span>描述含中文</span>
+            </label>
+          </div>
+          <div class="result-tools">
+            <div class="view-switch" role="group" aria-label="搜索结果布局">
+              <button class="view-btn active" id="nexusGridView" type="button" data-view="grid" aria-pressed="true" title="N 网式网格布局">网格</button>
+              <button class="view-btn" id="nexusListView" type="button" data-view="list" aria-pressed="false" title="列表布局">列表</button>
+            </div>
+            <div class="pager">
+              <button id="nexusPrev" class="btn small" disabled>上一页</button>
+              <span id="nexusPage" class="muted"></span>
+              <button id="nexusNext" class="btn small" disabled>下一页</button>
+            </div>
+          </div>
+        </div>
+        <div class="browser-translate-hint">浏览器翻译：可在 Edge / Chrome 菜单中自行开启“翻译”；译文只影响显示，不影响搜索和筛选。</div>
+        <div id="nexusResults" class="results grid">
+          <div class="nexus-empty">输入关键词后按 Enter 或点“搜索”。不填关键词也可以按发布日期 / 下载量 / 最近更新浏览。</div>
+        </div>
+        <div id="nexusFooter" class="results-footer hidden">
+          <div class="pager">
+            <button id="nexusPrevBottom" class="btn small" disabled>上一页</button>
+            <span id="nexusPageBottom" class="muted"></span>
+            <button id="nexusNextBottom" class="btn small" disabled>下一页</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-modpack" class="tab-panel hidden">
+      <section class="card">
+        <div class="card-title">
+          <h2>导出联机整合包</h2>
+          <span class="muted">给队友的 RON 整合包</span>
+        </div>
+        <p class="hint">导出后队友可在同一工具的“整合包”页导入。联机导入会校验 RON 的 Steam 构建号、每个文件的 SHA-256 以及文件冲突。请只发给队友，并遵守各模组作者的许可。</p>
+        <div class="dir-row">
+          <input id="packName" class="input" type="text" maxlength="120" placeholder="整合包名称（可选），例如 周五联机包">
+          <input id="packNotes" class="input" type="text" maxlength="500" placeholder="备注（可选），例如 仅队友使用、勿公开">
+        </div>
+        <label class="checkline"><input id="packIncludeFiles" type="checkbox" checked><span>包含模组文件（推荐；队友不需要再下载；压缩包会更大）</span></label>
+        <label class="checkline"><input id="packOnlyEnabled" type="checkbox" checked><span>只导出已启用的模组（联机推荐；不勾选会同时包含已禁用模组）</span></label>
+        <div class="dir-row">
+          <button id="btnExportPack" class="btn primary">导出整合包</button>
+          <button id="btnOpenExports" class="btn">打开导出文件夹</button>
+        </div>
+        <div id="packExportHint" class="hint"></div>
+        <p class="notice">注意：~mods 里不由本工具管理的文件、放在 Paks 根目录的模组或 mod.io 模组不会被导出。没有内嵌文件的“仅清单”包不能一键导入。</p>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>导入队友整合包</h2>
+          <span class="muted">校验构建号与文件哈希后安装</span>
+        </div>
+        <p class="hint">导入会先检查版本、文件哈希和冲突；确认后把整合包里的模组一起安装。导入不会删除你已有的模组，联机前请手动禁用其他模组。</p>
+        <div id="packDrop" class="dropzone" tabindex="0" role="button" aria-label="选择或拖入整合包">
+          <div class="dz-icon" aria-hidden="true">＋</div>
+          <div class="dz-title">把整合包 zip 拖到这里，或 <span class="link">点击选择文件</span></div>
+          <div class="dz-sub">仅支持 RON Mod Manager 生成的联机整合包；需要与包内记录的 RON 构建号一致</div>
+        </div>
+        <input id="packFileInput" type="file" accept=".zip" hidden>
+        <div id="packImportHint" class="hint"></div>
+      </section>
+    </div>
+
+    <div id="tab-settings" class="tab-panel hidden">
+      <section class="card">
+        <div class="card-title">
+          <h2>N 网 API Key</h2>
+          <span class="muted">只保存在本机</span>
+        </div>
+        <p class="hint">检索和浏览不需要 Key。用 nxm 链接下载需要个人 API Key：免费账号需在 N 网页面点 “Mod Manager Download”；Premium 账号还可以在工具里直接点“自动下载”。手动下载后导入不需要 Key。到 N 网 <a href="https://www.nexusmods.com/users/myaccount?tab=api" target="_blank" rel="noopener noreferrer">API Access 页面</a>申请一个 Personal API Key 即可。</p>
+        <div class="dir-row">
+          <input id="apiKeyInput" class="input" type="password" spellcheck="false" autocomplete="off" placeholder="粘贴 Personal API Key">
+          <button id="btnSaveKey" class="btn primary">保存</button>
+          <button id="btnValidateKey" class="btn">验证</button>
+          <button id="btnClearKey" class="btn danger">清除</button>
+        </div>
+        <div id="apiKeyHint" class="hint"></div>
+        <div id="accountInfo" class="hint"></div>
+        <p class="notice">本工具按 Nexus API 政策使用个人 Key，仅供本机个人使用；不绕过 Premium 或网站下载限制。若要公开分发，需要先向 Nexus 注册应用。Key 只保存在本机数据目录里，不会写进日志。</p>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>AI 接口</h2>
+          <span class="muted">DeepSeek / OpenAI 兼容格式</span>
+        </div>
+        <p class="hint">用于模组描述汉化、AI 找模组和中文分类。两者都按 OpenAI Chat Completions 格式调用；Base URL 与模型可改。Key 只保存在本机或环境变量。</p>
+        <div class="dir-row">
+          <select id="aiProvider" class="input" aria-label="AI 提供方">
+            <option value="deepseek">DeepSeek</option>
+            <option value="openai">OpenAI</option>
+          </select>
+          <input id="aiBaseUrl" class="input" type="text" spellcheck="false" autocomplete="off" placeholder="Base URL">
+          <input id="aiModel" class="input" type="text" spellcheck="false" autocomplete="off" placeholder="模型名称">
+        </div>
+        <div class="dir-row">
+          <input id="aiKeyInput" class="input" type="password" spellcheck="false" autocomplete="off" placeholder="粘贴 AI API Key（留空则保留现有 Key）">
+          <button id="btnSaveAi" class="btn primary">保存</button>
+          <button id="btnTestAi" class="btn">测试连接</button>
+          <button id="btnClearAi" class="btn danger">清除 Key</button>
+        </div>
+        <label class="checkline"><input id="aiAutoTranslate" type="checkbox"><span>打开 N 网模组详情时自动翻译描述（会消耗 AI token）</span></label>
+        <div id="aiHint" class="hint"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>nxm:// 链接处理器</h2>
+          <span class="muted">支持免费账号</span>
+        </div>
+        <p class="hint">开启后，N 网页面上的 “Mod Manager Download” 会把 nxm:// 链接交给本工具。免费账号也可以这样下载（需要先在设置里填好个人 API Key）；工具里的“自动下载”按钮只对 Premium 账号开放。</p>
+        <p class="hint">nxm:// 同时只能由一个程序接收：如果当前是 Vortex 等程序，开启后会改由本工具接管；取消勾选时，只有当前接收程序是本工具才会移除注册。</p>
+        <label class="checkline">
+          <input id="nxmEnabled" type="checkbox">
+          <span>把 nxm:// 链接交给 RON Mod Manager</span>
+        </label>
+        <div id="nxmStatus" class="hint"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>关于</h2>
+          <span class="muted">本地网页</span>
+        </div>
+        <div class="hint">版本：<span id="appVersion"></span> · RON 专用：N 网检索、AI 描述汉化/找模组、版本与启动实测、联机整合包。</div>
+        <div class="data-dir-edit">
+          <label class="hint" for="dataDirInput">数据目录</label>
+          <div class="dir-row">
+            <input id="dataDirInput" class="input" type="text" spellcheck="false" autocomplete="off">
+            <button id="btnBrowseDataDir" class="btn small" type="button">浏览…</button>
+            <button id="btnApplyDataDir" class="btn small primary" type="button">更改</button>
+          </div>
+          <div id="dataDirHint" class="hint">更改后会复制现有数据到新目录；目标文件夹必须为空，重启程序后生效。</div>
+        </div>
+        <div class="hint">作者：Kolo、DeepSeek V4.1 Flash 1214</div>
+        <div class="hint">本软件免费分享，遵循开源协议发布；具体协议与源码见 GitHub 仓库。</div>
+        <div class="hint">GitHub 仓库：<span id="repoUrl" class="mono">待填写</span></div>
+        <div class="hint">本工具仅在本地运行；联网只用于 N 网检索、关联和下载，Steam 官方版本查询，以及 AI 翻译/找模组/分类功能；不收集任何用户数据。</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div><span>数据目录：</span><span id="dataDir" class="mono">—</span><span id="dataDirNext" class="muted"></span><span class="muted"> · 可在“设置 → 关于”中更改</span></div>
+    <div class="foot-legal">RON Mod Manager 是非官方社区工具，与 Ready or Not 官方无关。页面中的 Ready or Not 图像、标志和名称版权归其游戏官方/发行商所有，素材取自 Steam 官方页面。</div>
+    <div class="foot-legal">本工具仅在本地运行；除 N 网、Steam 官方版本查询和 AI 功能外不联网，不收集任何用户数据。</div>
+  </footer>
+</div>
+
+<input id="nexusFileInput" type="file" hidden>
+<input id="modCoverInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+<div id="test-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="启动实测">
+  <div class="busy-box test-box">
+    <div class="test-head">
+      <div id="testSpinner" class="spinner" aria-hidden="true"></div>
+      <h3 id="testTitle">启动实测</h3>
+    </div>
+    <div id="testModName" class="test-mod"></div>
+    <div id="testPhaseBadge" class="badge off">准备中</div>
+    <div id="testInfo" class="test-info"></div>
+    <div id="testCrashes" class="test-list"></div>
+    <div id="testError" class="error-text"></div>
+    <div id="testActions" class="test-actions"></div>
+    <div id="testNote" class="test-note"></div>
+  </div>
+</div>
+<div id="overlay" class="overlay hidden" aria-live="polite">
+  <div class="busy-box">
+    <div id="busySpinner" class="spinner" aria-hidden="true"></div>
+    <div id="busyText">处理中…</div>
+    <div id="busyBarWrap" class="bar-wrap hidden"><div id="busyBar" class="bar"></div></div>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  let token = params.get('token') || sessionStorage.getItem('ronmm_token') || '';
+  if (params.get('token')) {
+    sessionStorage.setItem('ronmm_token', token);
+    history.replaceState(null, '', location.pathname);
+  }
+
+  if (!token) {
+    document.body.innerHTML =
+      '<div class="fatal"><h2>缺少访问令牌</h2><p>请关闭本页，重新运行 run.bat 打开界面。</p></div>';
+    return;
+  }
+
+  let state = null;
+  let busyDepth = 0;
+  let nexusOptions = null;
+  let settings = null;
+  const nexusState = {
+    query: '', sort: 'createdAt', categories: [], languages: [],
+    chineseOnly: false, sortSeed: null,
+    page: 0, total: 0, pageSize: 20, searched: false,
+  };
+  let nexusView = 'grid';
+  let installedView = 'list';
+  const selectedModIds = new Set();
+  let lastGameKey = '';
+  let gameRefreshBusy = false;
+  let lastNexusResult = null;
+  let aiClassMap = {};
+  let nexusCategoryCounts = null;
+  let nexusLanguageCounts = null;
+  let nexusFilterTimer = null;
+  let nexusSearchSeq = 0;
+  let pendingNexusUpload = null;
+  let pendingCoverMod = '';
+  let nxmQueue = [];
+  let nxmProcessing = false;
+  const bootTest = { visible: false, status: null, lastResult: null, timer: null, polling: false, finished: false };
+
+  // ---------- 小工具 ----------
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+
+  function fmtSize(num) {
+    let n = Number(num) || 0;
+    if (n < 1024) return n + ' B';
+    const units = ['KB', 'MB', 'GB', 'TB'];
+    let i = 0;
+    n /= 1024;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i += 1; }
+    return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ' + units[i];
+  }
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function fmtTime(text) {
+    if (!text) return '—';
+    const d = new Date(text);
+    if (isNaN(d.getTime())) return String(text).replace('T', ' ').slice(0, 16);
+    const p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function fmtUnix(ts, withTime) {
+    if (!ts) return '—';
+    const d = new Date(Number(ts) * 1000);
+    if (isNaN(d.getTime())) return '—';
+    const p = (x) => String(x).padStart(2, '0');
+    const date = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    if (!withTime) return date;
+    return date + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function toast(message, type) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || 'ok');
+    el.textContent = message;
+    $('toast-root').appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  async function api(path, body) {
+    const opts = {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { 'X-Ronmm-Token': token },
+      cache: 'no-store',
+    };
+    if (body !== undefined) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    const res = await fetch(path, opts);
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.ok === false) {
+      const err = new Error((data && data.error) || ('请求失败（HTTP ' + res.status + '）'));
+      err.data = data || {};
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  // ---------- 主题 ----------
+  let currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  function applyTheme(theme, persist) {
+    currentTheme = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = currentTheme;
+    const btn = $('btnTheme');
+    if (btn) {
+      btn.textContent = currentTheme === 'dark' ? '浅色模式' : '深色模式';
+      btn.title = currentTheme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+      btn.setAttribute('aria-pressed', currentTheme === 'dark' ? 'true' : 'false');
+    }
+    if (persist) {
+      try { localStorage.setItem('ronmm_theme', currentTheme); } catch (e) { /* ignore */ }
+    }
+  }
+  applyTheme(currentTheme, false);
+  $('btnTheme').addEventListener('click', () => {
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+  });
+
+  // ---------- 忙碌遮罩 ----------
+  function beginBusy(text) {
+    busyDepth += 1;
+    $('busyText').textContent = text || '处理中…';
+    $('busySpinner').style.display = '';
+    $('busyBarWrap').classList.add('hidden');
+    $('busyBar').style.width = '0%';
+    $('overlay').classList.remove('hidden');
+  }
+  function endBusy() {
+    busyDepth = Math.max(0, busyDepth - 1);
+    if (busyDepth === 0) {
+      $('overlay').classList.add('hidden');
+      $('busySpinner').style.display = '';
+    }
+  }
+  function setProgress(ratio) {
+    $('busyBarWrap').classList.remove('hidden');
+    $('busyBar').style.width = Math.round(Math.max(0, Math.min(1, ratio)) * 100) + '%';
+  }
+
+  // ---------- 弹窗 ----------
+  function showModal(options) {
+    return new Promise((resolve) => {
+      const buttons = options.buttons || [];
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop' + (options.wrapClass ? ' ' + options.wrapClass : '');
+      wrap.innerHTML =
+        '<div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(options.title || '') + '">' +
+          '<div class="modal-head"><h3>' + esc(options.title || '') + '</h3>' +
+            '<button class="icon-btn modal-close" aria-label="关闭">×</button></div>' +
+          '<div class="modal-body">' + (options.bodyHtml || '') + '</div>' +
+          '<div class="modal-actions">' +
+            buttons.map((b, i) => '<button class="btn ' + esc(b.kind || '') + '" data-index="' + i + '">' +
+              esc(b.label) + '</button>').join('') +
+          '</div>' +
+        '</div>';
+      $('modal-root').appendChild(wrap);
+
+      const onKey = (ev) => { if (ev.key === 'Escape') close(null); };
+      function close(value) {
+        wrap.remove();
+        document.removeEventListener('keydown', onKey);
+        resolve(value);
+      }
+      document.addEventListener('keydown', onKey);
+      wrap.querySelector('.modal-close').addEventListener('click', () => close(null));
+      wrap.addEventListener('mousedown', (ev) => { if (ev.target === wrap) close(null); });
+      wrap.querySelectorAll('.modal-actions button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const button = buttons[Number(btn.dataset.index)];
+          let value = button.value;
+          if (typeof options.onAction === 'function') {
+            const action = options.onAction(button.value, wrap, button);
+            if (action === false) return;
+            if (action !== undefined) value = action;
+          }
+          close(value);
+        });
+      });
+      const primary = wrap.querySelector('.modal-actions .primary');
+      if (primary) primary.focus();
+    });
+  }
+
+  function listBlock(title, items) {
+    const shown = items.slice(0, 100);
+    let html = '<h4>' + esc(title) + '（' + items.length + '）</h4><div class="detail-list">';
+    html += shown.map((x) => '<div class="item">' + esc(x) + '</div>').join('');
+    html += '</div>';
+    if (items.length > shown.length) html += '<p class="hint">其余 ' + (items.length - shown.length) + ' 条未显示。</p>';
+    return html;
+  }
+
+  function skippedBlock(items) {
+    if (!items || !items.length) return '';
+    const shown = items.slice(0, 100);
+    let html = '<h4>已跳过 ' + items.length + ' 个文件</h4><div class="skip-list">';
+    html += shown.map((s) => (
+      '<div class="skip-row"><span class="skip-path">' + esc(s.path) + '</span>' +
+      '<span class="skip-reason">' + esc(s.reason) + '</span></div>'
+    )).join('');
+    html += '</div>';
+    if (items.length > shown.length) html += '<p class="hint">其余 ' + (items.length - shown.length) + ' 个未显示。</p>';
+    return html;
+  }
+
+  function fileListBlock(files) {
+    if (!files || !files.length) return '<div class="file-list"><div class="hint">没有文件</div></div>';
+    const shown = files.slice(0, 200);
+    let html = '<div class="file-list">';
+    html += shown.map((f) => (
+      '<div class="file-row"><span>' + esc(f.rel) + '</span><span class="muted">' +
+      fmtSize(f.size) + '</span></div>'
+    )).join('');
+    html += '</div>';
+    if (files.length > shown.length) html += '<p class="hint">其余 ' + (files.length - shown.length) + ' 个文件未展开显示。</p>';
+    return html;
+  }
+
+  function planBody(plan) {
+    let origin = '';
+    if (plan.nexus) {
+      origin = '<p class="hint">来源：N 网模组 #' + esc(plan.nexus.mod_id || '?') +
+        '「' + esc(plan.nexus.name || '') + '」' +
+        (plan.nexus.file_id ? ' · 文件 #' + esc(plan.nexus.file_id) : '') +
+        (plan.nexus.file_version ? ' · v' + esc(plan.nexus.file_version) : '') + '</p>';
+    }
+    let html = origin +
+      '<div class="plan-stats"><span class="pill">' + plan.total_files + ' 个文件</span>' +
+      '<span class="pill">' + fmtSize(plan.total_size) + '</span></div>' +
+      '<h4>将安装到游戏目录</h4>' + fileListBlock(plan.files || []) +
+      skippedBlock(plan.skipped || []);
+    if (plan.conflicts && plan.conflicts.length) html += listBlock('文件冲突', plan.conflicts);
+    html += '<p class="hint">可执行文件、配置文件和未知类型不会自动处理；安装后可随时禁用或卸载。</p>';
+    return html;
+  }
+
+  async function handleError(err, title) {
+    const data = (err && err.data) || {};
+    const plan = data.plan;
+    let html = '<p class="error-text">' + esc((err && err.message) || String(err)) + '</p>';
+    if (plan) {
+      if (plan.conflicts && plan.conflicts.length) html += listBlock('文件冲突', plan.conflicts);
+      if (plan.skipped && plan.skipped.length) html += skippedBlock(plan.skipped);
+      if ((!plan.conflicts || !plan.conflicts.length) && plan.files && plan.files.length) {
+        html += fileListBlock(plan.files);
+      }
+    }
+    await showModal({
+      title: title || '操作失败',
+      bodyHtml: html,
+      buttons: [{ label: '知道了', value: true, kind: 'primary' }],
+    });
+  }
+
+  // ---------- 状态渲染 ----------
+  function setState(next) {
+    if (next) state = next;
+    if (state && state.game) lastGameKey = state.game.key || '';
+    renderState();
+  }
+
+  function installedCoverHtml(m) {
+    const nx = m.nexus || {};
+    const nxImg = nx.header_image || nx.thumbnail || '';
+    if (nxImg) {
+      return '<div class="nthumb" title="N 网头图"><img src="' + esc(nxImg) +
+        '" alt="" loading="lazy" referrerpolicy="no-referrer"></div>';
+    }
+    const attrs = 'data-action="cover" data-id="' + esc(m.id) + '"';
+    if (m.cover_url) {
+      return '<button class="nthumb mod-cover-btn" type="button" ' + attrs +
+        ' title="更换图片"><img src="' + esc(m.cover_url) +
+        '" alt="" loading="lazy"><span class="mod-cover-edit">更换图片</span></button>';
+    }
+    return '<button class="nthumb mod-cover-btn" type="button" ' + attrs +
+      ' title="添加图片"><span class="mod-cover-plus" aria-hidden="true">＋</span><span>添加图片</span></button>';
+  }
+
+  function syncInstalledSelectionUi() {
+    if (!state) return;
+    const mods = state.mods || [];
+    const allBox = $('installedSelectAll');
+    const selectedCount = mods.filter((m) => selectedModIds.has(m.id)).length;
+    if (allBox) {
+      allBox.disabled = !mods.length;
+      allBox.checked = mods.length > 0 && selectedCount === mods.length;
+      allBox.indeterminate = selectedCount > 0 && selectedCount < mods.length;
+    }
+    const btn = $('btnCheckSelected');
+    if (btn) {
+      const useAll = selectedCount === 0 || selectedCount === mods.length;
+      const count = useAll ? mods.length : selectedCount;
+      btn.disabled = mods.length === 0;
+      btn.textContent = mods.length
+        ? (useAll ? '核对全部（' : '核对所选（') + count + '）'
+        : '核对全部';
+      btn.title = !mods.length
+        ? '还没有模组'
+        : useAll
+        ? '刷新全部 ' + count + ' 个模组的 N 网信息与兼容性'
+        : '刷新所选 ' + count + ' 个模组的 N 网信息与兼容性';
+    }
+    const bootBtn = $('btnBootSelected');
+    if (bootBtn) {
+      const useAll = selectedCount === 0 || selectedCount === mods.length;
+      const count = useAll ? mods.length : selectedCount;
+      bootBtn.disabled = mods.length === 0 || !!(state && state.test_active);
+      bootBtn.textContent = mods.length
+        ? (useAll ? '实测全部（' : '实测所选（') + count + '）'
+        : '实测全部';
+      bootBtn.title = !mods.length
+        ? '还没有模组'
+        : useAll
+        ? '临时只启用全部 ' + count + ' 个已安装模组，启动一次组合实测'
+        : '临时只启用所选 ' + count + ' 个模组，启动一次组合实测';
+    }
+    document.querySelectorAll('#installedMods .installed-card').forEach((card) => {
+      const box = card.querySelector('input[data-action="select-mod"]');
+      const on = !!(box && selectedModIds.has(box.dataset.id));
+      if (box) box.checked = on;
+      card.classList.toggle('selected', on);
+    });
+  }
+
+  function renderInstalledGroupTest() {
+    const el = $('installedGroupTest');
+    if (!el) return;
+    const g = state && state.group_test;
+    if (!g) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      el.title = '';
+      return;
+    }
+    const count = Number(g.count || 0);
+    const when = g.tested_at ? fmtTime(g.tested_at) : '';
+    let label = '';
+    let tone = 'tone-gray';
+    let detail = '';
+    if (g.valid) {
+      if (g.result === 'ok') {
+        label = '组合实测通过';
+        tone = 'tone-green';
+      } else {
+        label = '组合实测失败';
+        tone = 'tone-red';
+      }
+      detail = count + ' 个模组' + (when ? ' · ' + when : '') +
+        ' · build ' + (g.build_id || g.build_key || '—');
+    } else {
+      label = '组合实测已失效';
+      tone = 'tone-amber';
+      detail = (g.stale_reason || '需要重新实测') +
+        (count ? ' · ' + count + ' 个模组' : '') + (when ? ' · 上次 ' + when : '');
+    }
+    el.classList.remove('hidden');
+    el.innerHTML = '<span class="badge ' + tone + '">' + esc(label) + '</span> ' + esc(detail);
+    el.title = (g.mod_names && g.mod_names.length) ? g.mod_names.join('、') : '';
+  }
+
+  function renderState() {
+    if (!state) return;
+    const gameInput = $('gameDir');
+    if (document.activeElement !== gameInput) gameInput.value = state.game_dir || '';
+    $('dataDir').textContent = state.data_dir || '—';
+    $('dirHint').textContent = state.game_dir
+      ? '已就绪：模组会安装到 ' + state.mods_dir
+      : '尚未设置游戏目录，请选择或自动检测。';
+
+    const build = state.game || {};
+    const buildEl = $('gameBuild');
+    if (buildEl) {
+      if (build.valid) {
+        const official = build.official || {};
+        const target = build.target || {};
+        const history = Array.isArray(official.versions) ? official.versions : [];
+        const localLabel = build.source === 'steam' && build.build_id
+          ? 'Steam build ' + build.build_id
+          : '按游戏 pak 文件推断';
+        const localTimeLabel = build.source === 'steam'
+          ? 'Steam 记录更新时间 ' + esc(build.updated_date || '未知') +
+            '（可能是安装 / 校验 / 重装时间，不等同于官方发布日期）'
+          : 'pak 文件修改时间 ' + esc(build.updated_date || '未知');
+        const lines = [];
+        if (official.version) {
+          lines.push('<strong>官方最新版本：</strong>v' + esc(official.version) +
+            ' · 官方公告 ' + esc(official.release_date || '未知') +
+            (official.url
+              ? ' · <a href="' + esc(official.url) +
+                '" target="_blank" rel="noopener noreferrer" title="' +
+                esc(official.title || '') + '">查看公告</a>'
+              : ''));
+        } else {
+          lines.push('<strong>官方最新版本：</strong>尚未获取');
+        }
+        lines.push('<strong>本机：</strong>' + esc(localLabel) + ' · ' + localTimeLabel);
+        if (build.compat_basis === 'target') {
+          lines.push('兼容性初筛基准：所选版本 v' + esc(target.version || '?') +
+            ' 的公告日期 ' + esc(build.compat_reference_date || target.release_date || '未知') +
+            '（仅用于时间筛选，不改变本机安装版本）。');
+        } else if (build.compat_basis === 'official') {
+          lines.push('兼容性初筛基准：官方 v' + esc(official.version) +
+            ' 的公告日期 ' + esc(build.compat_reference_date || official.release_date || '未知') +
+            '（本机记录不早于该日期，按 Steam 已更新到最新版处理）。');
+        } else if (build.compat_basis === 'local_before_official') {
+          lines.push('<span class="inline-warn">本机 Steam 记录时间早于官方最新版本 v' +
+            esc(official.version) + ' 的公告日期 ' + esc(official.release_date || '未知') +
+            '；本机可能尚未更新，请先在 Steam 确认更新。当前时间筛选暂按本机记录时间。</span>');
+        } else if (official.version) {
+          lines.push('无法确认本机记录不早于官方最新版本；时间筛选按本机记录时间判断。');
+        } else {
+          lines.push('官方版本尚未获取，时间筛选暂按本机记录时间判断。');
+        }
+        lines.push('新装的模组会先过时间筛选，再用启动实测确认。');
+        const manualVersions = history.filter((entry) =>
+          entry && entry.version && entry.version !== official.version
+        );
+        let targetSelectHtml = '';
+        const selectedTarget = String(target.version || '');
+        if (manualVersions.length || selectedTarget) {
+          const options = ['<option value="">自动使用官方最新版本' +
+            (official.version ? '（v' + esc(official.version) + '）' : '') + '</option>'];
+          let found = !selectedTarget;
+          manualVersions.forEach((entry) => {
+            const version = String(entry.version);
+            const isSelected = version === selectedTarget;
+            if (isSelected) found = true;
+            options.push('<option value="' + esc(version) + '"' +
+              (isSelected ? ' selected' : '') + '>v' + esc(version) +
+              (entry.release_date ? ' · ' + esc(entry.release_date) : '') + '</option>');
+          });
+          if (!found) {
+            options.push('<option value="' + esc(selectedTarget) + '" selected>v' +
+              esc(selectedTarget) + '</option>');
+          }
+          targetSelectHtml =
+            '<div class="version-target-row">' +
+              '<label for="versionTarget">兼容性参考版本：</label>' +
+              '<select id="versionTarget" class="input">' + options.join('') + '</select>' +
+              '<span class="hint">仅影响时间筛选，不改变本机安装版本；列表来自 Steam 官方公告中当前可获取的版本。</span>' +
+            '</div>';
+        }
+        const noteHtml = '<div class="official-note">作者注：检查更新公告会受网络等多方面影响，' +
+          '如果失败可以多按一两次检查按钮。</div>';
+        buildEl.innerHTML =
+          '<div class="game-build-row">' +
+            '<div class="game-build-info">' + lines.join('<br>') + '</div>' +
+            '<div class="game-build-action">' +
+              '<button class="btn primary" id="btnOfficialRefresh">' +
+              (official.version ? '重新检查官方版本' : '检查官方版本') + '</button>' +
+              '<div class="hint">来源：Steam 官方公告</div>' +
+            '</div>' +
+          '</div>' + noteHtml + targetSelectHtml;
+        buildEl.classList.remove('hidden');
+      } else if (state.game_dir) {
+        buildEl.innerHTML = '<strong>版本信息：</strong>无法识别当前 RON 构建（找不到 Steam 清单或游戏 pak），时间筛选不可用；启动实测仍可尝试。';
+        buildEl.classList.remove('hidden');
+      } else {
+        buildEl.classList.add('hidden');
+      }
+    }
+
+    const summary = state.summary || { count: 0, enabled: 0 };
+    $('countText').textContent = summary.count
+      ? '共 ' + summary.count + ' 个 · 已启用 ' + summary.enabled + ' 个'
+      : '还没有模组';
+    renderInstalledGroupTest();
+    $('btnEnableAll').disabled = summary.count === 0;
+    $('btnDisableAll').disabled = summary.count === 0;
+    $('btnOpenMods').disabled = !state.game_dir;
+
+    const installed = $('installedMods');
+    if (!installed) return;
+    const validIds = new Set((state.mods || []).map((m) => m.id));
+    for (const id of Array.from(selectedModIds)) {
+      if (!validIds.has(id)) selectedModIds.delete(id);
+    }
+    if (!state.mods.length) {
+      installed.innerHTML = '<div class="empty">还没有安装模组。可以从 N 网检索安装，或导入一个压缩包。</div>';
+      syncInstalledSelectionUi();
+      return;
+    }
+    installed.innerHTML = state.mods.map((m) => {
+      const missing = m.missing ? '<div class="missing">⚠ ' + m.missing + ' 个文件缺失</div>' : '';
+      const compat = m.compat || { label: '—', tone: 'gray' };
+      const tone = compat.tone || 'gray';
+      const compatTitle = (compat.heuristic && compat.heuristic.reasons && compat.heuristic.reasons[0])
+        || '点击查看兼容性详情';
+      const nx = m.nexus || null;
+      const title = (nx && nx.name) || m.name;
+      const selected = selectedModIds.has(m.id);
+      const statusBadge = '<span class="badge ' + (m.enabled ? 'on' : 'off') + '">' +
+        (m.enabled ? '已启用' : '已禁用') + '</span>';
+      const nexusBadge = nx
+        ? (nx.page_url
+          ? '<a class="pill" href="' + esc(nx.page_url) + '" target="_blank" rel="noopener noreferrer">N 网 #' +
+            esc(nx.mod_id) + '</a>'
+          : '<span class="pill">N 网 #' + esc(nx.mod_id) + '</span>')
+        : '';
+      const source = m.source_name
+        ? '<div class="installed-source" title="' + esc(m.source_name) + '">来源：' + esc(m.source_name) + '</div>'
+        : '';
+      return '<article class="nresult installed-card' + (selected ? ' selected' : '') + '">' +
+        installedCoverHtml(m) +
+        '<div class="nmain">' +
+          '<div class="ntop">' +
+            '<div class="installed-title-row">' +
+              '<input type="checkbox" class="mod-select" data-action="select-mod" data-id="' +
+                esc(m.id) + '"' + (selected ? ' checked' : '') + ' aria-label="选择用于批量核对">' +
+              '<div class="installed-name">' + esc(title) + '</div>' +
+            '</div>' +
+            statusBadge +
+          '</div>' +
+          '<div class="installed-badges">' +
+            '<button class="compat-btn tone-' + esc(tone) + '" data-action="compat" data-id="' +
+              esc(m.id) + '" title="' + esc(compatTitle) + '">' + esc(compat.label || '—') + '</button>' +
+            nexusBadge +
+          '</div>' +
+          '<div class="nmeta">' + esc(m.kind || '—') + ' · ' + m.count + ' 个文件 · ' +
+            fmtSize(m.size) + ' · 安装于 ' + esc(fmtTime(m.installed_at)) + '</div>' +
+          source + missing +
+          '<div class="installed-actions">' +
+            (nx ? '' : '<button class="btn small primary" data-action="auto-link" data-id="' +
+              esc(m.id) + '">自动关联 N 网</button>') +
+            '<button class="btn small ' + (m.enabled ? 'warn' : 'good') + '" data-action="toggle" data-id="' +
+              esc(m.id) + '">' + (m.enabled ? '禁用' : '启用') + '</button>' +
+            '<button class="btn small" data-action="compat" data-id="' + esc(m.id) + '">核对</button>' +
+            '<button class="btn small" data-action="files" data-id="' + esc(m.id) + '">文件</button>' +
+            '<button class="btn small danger" data-action="uninstall" data-id="' + esc(m.id) + '">卸载</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    syncInstalledSelectionUi();
+  }
+
+  // ---------- 模组行操作 ----------
+  $('installedMods').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-action]');
+    if (!btn || !state) return;
+    const mod = state.mods.find((m) => m.id === btn.dataset.id);
+    if (!mod) return;
+
+    if (btn.dataset.action === 'cover') {
+      pendingCoverMod = mod.id;
+      $('modCoverInput').value = '';
+      $('modCoverInput').click();
+      return;
+    }
+
+    if (btn.dataset.action === 'auto-link') {
+      await autoAssociateMod(mod.id, { silent: false });
+      return;
+    }
+
+    if (btn.dataset.action === 'compat') {
+      await openCompatModal(mod.id);
+      return;
+    }
+
+    if (btn.dataset.action === 'toggle') {
+      btn.disabled = true;
+      try {
+        const result = await api('/api/toggle', { id: mod.id, enabled: !mod.enabled });
+        setState(result.state);
+        toast((mod.enabled ? '已禁用：' : '已启用：') + mod.name, 'ok');
+      } catch (err) {
+        await handleError(err, '操作失败');
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    if (btn.dataset.action === 'files') {
+      const head =
+        '<div class="plan-stats"><span class="pill">' + mod.count + ' 个文件</span>' +
+        '<span class="pill">' + fmtSize(mod.size) + '</span>' +
+        '<span class="badge ' + (mod.enabled ? 'on' : 'off') + '">' + (mod.enabled ? '已启用' : '已禁用') + '</span></div>';
+      const files = mod.files.slice(0, 500);
+      let html = head + '<div class="file-list">';
+      html += files.map((f) => (
+        '<div class="file-row"><span>' + esc(f.rel) + '</span><span class="muted">' +
+        fmtSize(f.size) + '</span></div>'
+      )).join('') || '<div class="hint">没有文件记录</div>';
+      html += '</div>';
+      if (mod.files.length > files.length) {
+        html += '<p class="hint">其余 ' + (mod.files.length - files.length) + ' 个文件未显示。</p>';
+      }
+      if (mod.source_name) {
+        html += '<p class="hint">来源：' + esc(mod.source_name) + ' · 安装时间：' + fmtTime(mod.installed_at) + '</p>';
+      }
+      await showModal({
+        title: '模组文件 — ' + mod.name,
+        bodyHtml: html,
+        buttons: [{ label: '关闭', value: true, kind: 'primary' }],
+      });
+      return;
+    }
+
+    if (btn.dataset.action === 'uninstall') {
+      const ok = await showModal({
+        title: '卸载模组',
+        bodyHtml: '<p>确定卸载 <strong>' + esc(mod.name) + '</strong> 吗？</p>' +
+          '<p class="hint">将删除本工具安装的 ' + mod.count + ' 个文件，模组包源文件不会受影响。</p>',
+        buttons: [
+          { label: '取消', value: false, kind: 'ghost' },
+          { label: '卸载', value: true, kind: 'danger' },
+        ],
+      });
+      if (!ok) return;
+      try {
+        const result = await api('/api/uninstall', { id: mod.id });
+        setState(result.state);
+        toast('已卸载：' + mod.name, 'ok');
+      } catch (err) {
+        await handleError(err, '卸载失败');
+      }
+    }
+  });
+
+  $('installedMods').addEventListener('change', (ev) => {
+    const box = ev.target.closest('input[data-action="select-mod"]');
+    if (!box) return;
+    if (box.checked) selectedModIds.add(box.dataset.id);
+    else selectedModIds.delete(box.dataset.id);
+    syncInstalledSelectionUi();
+  });
+
+  async function autoAssociateMod(modId, opts) {
+    const silent = !!(opts && opts.silent);
+    if (!silent) beginBusy('正在按文件名检索 N 网…');
+    let data = null;
+    try {
+      data = await api('/api/nexus/auto-associate', { id: modId });
+    } catch (err) {
+      if (!silent) {
+        endBusy();
+        await handleError(err, '自动关联失败');
+      }
+      return false;
+    }
+    if (!silent) endBusy();
+    if (data.status === 'linked' || data.status === 'already') {
+      if (data.state) setState(data.state);
+      if (data.status === 'linked') toast('已自动关联 N 网：' + (data.name || ''), 'ok');
+      return true;
+    }
+    if (data.candidates && data.candidates.length) {
+      if (!silent) await showAutoLinkCandidates(modId, data);
+      return false;
+    }
+    if (!silent) toast('没有找到匹配的 N 网模组，可点“核对”手动关联', 'error');
+    return false;
+  }
+
+  async function showAutoLinkCandidates(modId, data) {
+    const candidates = data.candidates || [];
+    let html = '<p class="hint">文件名关键词：<strong>' + esc(data.keywords || '') + '</strong></p>';
+    html += '<p class="hint">没有足够把握自动关联，请选一个 N 网模组：</p>';
+    html += '<div class="autolink-list">' + candidates.map((c) => (
+      '<div class="autolink-item">' +
+        (c.thumbnail
+          ? '<img class="autolink-thumb" src="' + esc(c.thumbnail) +
+            '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+          : '<div class="autolink-thumb"></div>') +
+        '<div class="autolink-main">' +
+          '<div class="nfile-name">' + esc(c.name || '') + '</div>' +
+          '<div class="nfile-meta">' + esc(c.author || '未知') + ' · 匹配度 ' +
+            Math.round(Number(c.match_score || 0) * 100) + '%</div>' +
+          (c.summary ? '<div class="autolink-summary">' + esc(c.summary) + '</div>' : '') +
+          '<div class="autolink-actions">' +
+            (c.mod_id
+              ? '<button class="btn small primary" data-auto-link-candidate="' + esc(c.mod_id) +
+                '" data-mod-id="' + esc(modId) + '">关联这个</button>'
+              : '') +
+            (c.url
+              ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">打开 N 网页面</a>'
+              : '') +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    )).join('') + '</div>';
+    await showModal({
+      title: '自动关联 N 网',
+      bodyHtml: html,
+      buttons: [{ label: '关闭', value: true, kind: 'ghost' }],
+    });
+  }
+
+  async function linkAutoLinkCandidate(btn, modId, candidateId) {
+    beginBusy('正在关联 N 网模组…');
+    let data = null;
+    try {
+      data = await api('/api/nexus/auto-associate', {
+        id: modId,
+        candidate_mod_id: Number(candidateId),
+      });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '关联失败');
+      return;
+    }
+    endBusy();
+    closeParentModal(btn);
+    if (data.state) setState(data.state);
+    toast('已关联 N 网：' + (data.name || ''), 'ok');
+  }
+
+  // ---------- 游戏目录 ----------
+  $('btnApplyDir').addEventListener('click', async () => {
+    const path = $('gameDir').value.trim();
+    if (!path) { toast('请输入游戏目录路径', 'error'); return; }
+    try {
+      const result = await api('/api/set-game', { path });
+      setState(result.state);
+      $('candidates').classList.add('hidden');
+      toast('已应用游戏目录', 'ok');
+    } catch (err) {
+      await handleError(err, '目录无效');
+    }
+  });
+
+  $('btnBrowseDir').addEventListener('click', async () => {
+    try {
+      const result = await api('/api/pick-game', {});
+      if (result.state) setState(result.state);
+      if (!result.cancelled) {
+        $('candidates').classList.add('hidden');
+        toast('已切换游戏目录', 'ok');
+      }
+    } catch (err) {
+      await handleError(err, '无法选择目录');
+    }
+  });
+
+  $('btnDetect').addEventListener('click', async () => {
+    try {
+      const result = await api('/api/detect', {});
+      setState(result.state);
+      const candidates = result.candidates || [];
+      const box = $('candidates');
+      if (!candidates.length) {
+        box.classList.add('hidden');
+        toast('没有在 Steam 库或常见路径找到 Ready or Not，请手动选择目录', 'error');
+        return;
+      }
+      if (candidates.length === 1) {
+        const set = await api('/api/set-game', { path: candidates[0] });
+        setState(set.state);
+        box.classList.add('hidden');
+        toast('已找到并设置游戏目录', 'ok');
+        return;
+      }
+      box.innerHTML = '<div class="hint">检测到多个 Ready or Not 目录，点选一个作为游戏目录：</div>' +
+        candidates.map((p) => '<button class="candidate" data-path="' + esc(p) + '">' + esc(p) + '</button>').join('');
+      box.classList.remove('hidden');
+    } catch (err) {
+      await handleError(err, '自动检测失败');
+    }
+  });
+
+  $('candidates').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button.candidate');
+    if (!btn) return;
+    try {
+      const result = await api('/api/set-game', { path: btn.dataset.path });
+      setState(result.state);
+      $('candidates').classList.add('hidden');
+      toast('已切换游戏目录', 'ok');
+    } catch (err) {
+      await handleError(err, '目录无效');
+    }
+  });
+
+  // ---------- 工具栏 ----------
+  async function setAll(enabled) {
+    if (!state || !state.mods.length) return;
+    const action = enabled ? '启用' : '禁用';
+    const ok = await showModal({
+      title: action + '全部模组',
+      bodyHtml: '<p>确定要' + action + '全部 ' + state.mods.length + ' 个模组吗？</p>',
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: action, value: true, kind: 'primary' },
+      ],
+    });
+    if (!ok) return;
+    try {
+      const result = await api('/api/set-all', { enabled });
+      setState(result.state);
+      if (result.errors && result.errors.length) {
+        toast('已' + action + ' ' + result.changed + ' 个，' + result.errors.length + ' 个失败', 'error');
+        await showModal({
+          title: '部分模组' + action + '失败',
+          bodyHtml: listBlock('错误', result.errors),
+          buttons: [{ label: '知道了', value: true, kind: 'primary' }],
+        });
+      } else {
+        toast('已' + action + ' ' + result.changed + ' 个模组', 'ok');
+      }
+    } catch (err) {
+      await handleError(err, '操作失败');
+    }
+  }
+
+  $('btnEnableAll').addEventListener('click', () => setAll(true));
+  $('btnDisableAll').addEventListener('click', () => setAll(false));
+
+  async function checkSelectedMods() {
+    if (!state) return;
+    if (state.test_active) {
+      toast('启动实测进行中，暂时不能批量核对', 'error');
+      return;
+    }
+    const selected = (state.mods || []).filter((m) => selectedModIds.has(m.id));
+    const useAll = selected.length === 0;
+    const ids = (useAll ? (state.mods || []) : selected).map((m) => m.id);
+    if (!ids.length) return;
+    const total = ids.length;
+    const errors = [];
+    const warnings = [];
+    beginBusy(useAll ? '正在核对全部模组…' : '正在核对所选模组…');
+    setProgress(0);
+    try {
+      for (let i = 0; i < total; i++) {
+        const mod = (state.mods || []).find((m) => m.id === ids[i]);
+        const name = (mod && mod.nexus && mod.nexus.name) || (mod && mod.name) || ids[i];
+        $('busyText').textContent = '正在核对 ' + (i + 1) + '/' + total + '：' + name;
+        setProgress((i + 1) / total);
+        try {
+          const result = await api('/api/compat/check', { id: ids[i], refresh: true });
+          if (result.refresh_note) warnings.push(name + '：' + result.refresh_note);
+        } catch (err) {
+          errors.push(name + '：' + (err.message || '核对失败'));
+        }
+      }
+      try {
+        const fresh = await api('/api/state');
+        setState(fresh.state);
+      } catch (err) {
+        errors.push('刷新页面状态：' + (err.message || '失败'));
+      }
+    } finally {
+      endBusy();
+    }
+    if (errors.length || warnings.length) {
+      let html = '<p>已处理 ' + total + ' 个模组。</p>';
+      if (errors.length) html += listBlock('失败', errors);
+      if (warnings.length) html += listBlock('提示', warnings);
+      await showModal({
+        title: '批量核对结果',
+        bodyHtml: html,
+        buttons: [{ label: '知道了', value: true, kind: 'primary' }],
+      });
+    } else {
+      toast('已完成 ' + total + ' 个模组的核对', 'ok');
+    }
+  }
+
+  async function bootSelectedMods() {
+    if (!state) return;
+    if (state.test_active) {
+      toast('启动实测进行中，暂时不能再次启动', 'error');
+      return;
+    }
+    const selected = (state.mods || []).filter((m) => selectedModIds.has(m.id));
+    const useAll = selected.length === 0;
+    const mods = useAll ? (state.mods || []) : selected;
+    const ids = mods.map((m) => m.id);
+    if (!ids.length) return;
+    if (ids.length === 1) {
+      const mod = mods[0];
+      await beginBootTest(mod.id, (mod.nexus && mod.nexus.name) || mod.name);
+      return;
+    }
+    const names = mods.map((m) => (m.nexus && m.nexus.name) || m.name);
+    const preview = names.slice(0, 6).join('、') + (names.length > 6 ? ' 等' : '');
+    const ok = await showModal({
+      title: '组合启动实测',
+      bodyHtml: '<p>这会临时<strong>只启用' + (useAll ? '全部 ' : '选中的 ') + ids.length + ' 个模组</strong>' +
+        (useAll ? '（原本被禁用的也会启用）' : '') +
+        '，禁用其他由本工具管理的模组，然后启动 Ready or Not 一次。</p>' +
+        '<p class="hint">这次测试的是组合，不逐个隔离；只要游戏能进入主菜单，就说明这组模组可以一起启动。失败时无法直接判断具体是哪个模组导致。</p>' +
+        '<p class="hint">测试前请保存并关闭正在运行的游戏；进入主菜单后在本页标记结果，关闭游戏后会自动恢复原来的模组启用状态。</p>' +
+        '<p class="hint">' + (useAll ? '全部：' : '所选：') + esc(preview) + '</p>',
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '开始组合实测', value: true, kind: 'primary' },
+      ],
+    });
+    if (!ok) return;
+    beginBusy('正在准备组合启动实测…');
+    let res = null;
+    try {
+      res = await api('/api/compat/test/start', { ids });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '无法开始组合实测');
+      return;
+    }
+    endBusy();
+    bootTest.visible = true;
+    bootTest.finished = false;
+    bootTest.lastResult = null;
+    bootTest.status = res.status || { active: false };
+    renderBootTest(bootTest.status);
+    $('test-overlay').classList.remove('hidden');
+    scheduleBootPoll();
+  }
+
+  $('btnCheckSelected').addEventListener('click', checkSelectedMods);
+  $('btnBootSelected').addEventListener('click', bootSelectedMods);
+
+  $('installedSelectAll').addEventListener('change', () => {
+    if (!state) return;
+    const checked = $('installedSelectAll').checked;
+    for (const mod of state.mods || []) {
+      if (checked) selectedModIds.add(mod.id);
+      else selectedModIds.delete(mod.id);
+    }
+    syncInstalledSelectionUi();
+  });
+
+  $('btnOpenMods').addEventListener('click', async () => {
+    try { await api('/api/open-mods', {}); }
+    catch (err) { await handleError(err, '无法打开文件夹'); }
+  });
+
+  async function scanModsDir() {
+    let res = null;
+    try {
+      res = await api('/api/scan-mods', {});
+    } catch (err) {
+      await handleError(err, '扫描失败');
+      return;
+    }
+    const groups = res.groups || [];
+    if (!groups.length) {
+      toast('~mods 里没有发现未管理的模组文件', 'ok');
+      return;
+    }
+    let list = '<div class="scan-groups">' + groups.map((g) => {
+      const files = g.files || [];
+      return '<label class="scan-group">' +
+        '<input type="checkbox" data-scan-key="' + esc(g.key) + '" checked>' +
+        '<span class="scan-group-main">' +
+          '<span class="scan-group-name">' + esc(g.name) + '</span>' +
+          '<span class="scan-group-meta">' + esc(g.kind || '其他') + ' · ' +
+            files.length + ' 个文件 · ' + fmtSize(g.bytes) + '</span>' +
+        '</span>' +
+      '</label>';
+    }).join('') + '</div>';
+    const result = await showModal({
+      title: '扫描 ~mods',
+      bodyHtml: '<p>发现 <strong>' + groups.length + '</strong> 组未管理的文件（共 ' +
+        Number(res.total_files || 0) + ' 个文件，' + fmtSize(res.total_bytes || 0) +
+        '）。默认全部选中。</p>' +
+        '<p class="hint">加入后只在工具里登记，不会移动文件；同一文件夹里的文件、或同名不同扩展名的文件会归为一组。</p>' +
+        list,
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '加入所选', value: true, kind: 'primary' },
+      ],
+      onAction: (value, wrap) => {
+        if (!value) return undefined;
+        const keys = Array.from(
+          wrap.querySelectorAll('input[data-scan-key]:checked')
+        ).map((el) => el.dataset.scanKey);
+        if (!keys.length) {
+          toast('请至少选择一组文件', 'error');
+          return false;
+        }
+        return { keys };
+      },
+    });
+    if (!result || !result.keys || !result.keys.length) return;
+    beginBusy('正在登记扫描到的模组…');
+    let imported = null;
+    try {
+      imported = await api('/api/scan-import', { keys: result.keys });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '加入失败');
+      return;
+    }
+    endBusy();
+    if (imported.state) setState(imported.state);
+    toast('已加入 ' + Number(imported.imported || 0) + ' 组扫描到的模组', 'ok');
+  }
+
+  $('btnScanMods').addEventListener('click', scanModsDir);
+
+  $('btnRefresh').addEventListener('click', async () => {
+    try {
+      const result = await api('/api/state');
+      setState(result.state);
+      toast('已刷新', 'ok');
+    } catch (err) {
+      await handleError(err, '刷新失败');
+    }
+  });
+
+  $('btnShutdown').addEventListener('click', async () => {
+    const ok = await showModal({
+      title: '退出 RON Mod Manager',
+      bodyHtml: '<p>退出后将关闭本地服务，已安装的模组和列表不受影响。</p>' +
+        '<p class="hint">需要再次使用，请重新双击 run.bat。</p>',
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '退出', value: true, kind: 'danger' },
+      ],
+    });
+    if (!ok) return;
+    try { await api('/api/shutdown', {}); } catch (err) { /* 服务可能已先关闭 */ }
+    document.body.innerHTML = '<div class="fatal"><h2>已退出</h2>' +
+      '<p>本地服务已关闭，可以关闭此页面。</p></div>';
+  });
+
+  // ---------- 上传与安装 ----------
+  function uploadFile(file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/upload?name=' + encodeURIComponent(file.name));
+      xhr.setRequestHeader('X-Ronmm-Token', token);
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) onProgress(ev.loaded / ev.total);
+      };
+      xhr.onload = () => {
+        let data = null;
+        try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+        resolve({ status: xhr.status, data: data });
+      };
+      xhr.onerror = () => reject(new Error('上传失败：无法连接本地服务。'));
+      xhr.onabort = () => reject(new Error('上传被中断。'));
+      xhr.send(file);
+    });
+  }
+
+  async function uploadFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    if (!state || !state.game_dir) {
+      await showModal({
+        title: '先设置游戏目录',
+        bodyHtml: '<p>请先在上方选择或自动检测 Ready or Not 的游戏目录，再导入模组。</p>',
+        buttons: [{ label: '知道了', value: true, kind: 'primary' }],
+      });
+      return;
+    }
+
+    for (const file of files) {
+      beginBusy('正在上传 ' + file.name);
+      let response;
+      try {
+        response = await uploadFile(file, (ratio) => {
+          $('busyText').textContent = '正在上传 ' + file.name + '（' + Math.round(ratio * 100) + '%）';
+          setProgress(ratio);
+        });
+      } catch (err) {
+        endBusy();
+        await handleError(err, '上传失败');
+        continue;
+      }
+      endBusy();
+
+      if (response.status !== 200 || !response.data || response.data.ok === false) {
+        await handleError(
+          {
+            message: (response.data && response.data.error) || ('上传失败（HTTP ' + response.status + '）'),
+            data: response.data || {},
+          },
+          '无法导入模组'
+        );
+        continue;
+      }
+
+      const planId = response.data.plan_id;
+      const plan = response.data.plan;
+      const ok = await showModal({
+        title: '确认安装模组',
+        bodyHtml: planBody(plan),
+        buttons: [
+          { label: '取消', value: false, kind: 'ghost' },
+          { label: '确认安装', value: true, kind: 'primary' },
+        ],
+      });
+      if (!ok) {
+        try { await api('/api/cancel', { plan_id: planId }); } catch (e) { /* ignore */ }
+        toast('已取消安装：' + plan.name, 'ok');
+        continue;
+      }
+
+      beginBusy('正在安装 ' + plan.name);
+      let installedId = '';
+      try {
+        const result = await api('/api/confirm', { plan_id: planId });
+        setState(result.state);
+        toast('已安装：' + result.name, 'ok');
+        installedId = result.id || '';
+      } catch (err) {
+        await handleError(err, '安装失败');
+        try {
+          const fresh = await api('/api/state');
+          setState(fresh.state);
+        } catch (e) { /* ignore */ }
+      } finally {
+        endBusy();
+      }
+      if (installedId) await autoAssociateMod(installedId, { silent: true });
+    }
+  }
+
+  async function uploadModCover(modId, file) {
+    beginBusy('正在上传模组图片…');
+    let response = null;
+    try {
+      response = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/mod-cover?id=' + encodeURIComponent(modId));
+        xhr.setRequestHeader('X-Ronmm-Token', token);
+        xhr.onload = () => {
+          let data = null;
+          try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+          resolve({ status: xhr.status, data });
+        };
+        xhr.onerror = () => reject(new Error('上传失败：无法连接本地服务。'));
+        xhr.onabort = () => reject(new Error('上传被中断。'));
+        xhr.send(file);
+      });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '图片上传失败');
+      return;
+    }
+    endBusy();
+    if (response.status !== 200 || !response.data || response.data.ok === false) {
+      await handleError({
+        message: (response.data && response.data.error) || ('图片上传失败（HTTP ' + response.status + '）'),
+        data: response.data || {},
+      }, '无法更新图片');
+      return;
+    }
+    if (response.data.state) setState(response.data.state);
+    toast('已更新模组图片', 'ok');
+  }
+
+  const modCoverInput = $('modCoverInput');
+  modCoverInput.addEventListener('change', () => {
+    const modId = pendingCoverMod;
+    pendingCoverMod = '';
+    const file = modCoverInput.files[0];
+    modCoverInput.value = '';
+    if (!modId || !file) return;
+    uploadModCover(modId, file);
+  });
+
+  // ---------- 拖拽 / 选择文件 ----------
+  const dropzone = $('dropzone');
+  const fileInput = $('fileInput');
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener('change', () => {
+    const files = Array.from(fileInput.files);
+    fileInput.value = '';
+    uploadFiles(files);
+  });
+
+  ['dragenter', 'dragover'].forEach((name) => {
+    dropzone.addEventListener(name, (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      dropzone.classList.add('drag');
+    });
+  });
+  ['dragleave', 'drop'].forEach((name) => {
+    dropzone.addEventListener(name, (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      dropzone.classList.remove('drag');
+    });
+  });
+  dropzone.addEventListener('drop', (ev) => {
+    if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+      uploadFiles(ev.dataTransfer.files);
+    }
+  });
+  window.addEventListener('dragover', (ev) => ev.preventDefault());
+  window.addEventListener('drop', (ev) => ev.preventDefault());
+
+  // ---------- 标签页 ----------
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === name);
+    });
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+      panel.classList.toggle('hidden', panel.id !== 'tab-' + name);
+    });
+    if (name === 'nexus') {
+      ensureNexusOptions().then(() => {
+        if (!nexusState.searched) performNexusSearch(0);
+      });
+    } else if (name === 'settings') {
+      loadSettings().catch((err) => {
+        $('apiKeyHint').textContent = '读取设置失败：' + err.message;
+      });
+    }
+  }
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  function gameText(game) {
+    if (!game || !game.valid) return '无法识别当前游戏构建';
+    const local = (game.source === 'steam' && game.build_id)
+      ? 'Steam build ' + game.build_id
+      : '按游戏 pak 推断';
+    const official = (game.official && game.official.version)
+      ? '官方 v' + game.official.version + '（公告 ' +
+        (game.official.release_date || '未知') + '）'
+      : '官方版本未获取';
+    const target = (game.target && game.target.version)
+      ? ' · 参考版本 v' + game.target.version +
+        (game.target.release_date ? '（' + game.target.release_date + '）' : '')
+      : '';
+    return official + ' · ' + local + target;
+  }
+
+  function addOfficialError(message) {
+    const container = $('gameBuild');
+    if (!container) return;
+    const old = container.querySelector('.official-error');
+    if (old) old.remove();
+    const note = document.createElement('div');
+    note.className = 'official-error inline-warn';
+    note.textContent = message;
+    container.appendChild(note);
+  }
+
+  function clearOfficialError() {
+    const container = $('gameBuild');
+    if (!container) return;
+    const old = container.querySelector('.official-error');
+    if (old) old.remove();
+  }
+
+  async function autoCheckOfficialVersion(force) {
+    let res = null;
+    try {
+      res = await api('/api/official-version', {
+        refresh: !!force,
+        attempts: force ? 1 : 2,
+      });
+    } catch (err) {
+      addOfficialError('官方版本检查失败：' + err.message);
+      return;
+    }
+    if (res && res.state) setState(res.state);
+    if (res && res.error) {
+      addOfficialError('官方公告检查失败：' + res.error +
+        (res.stale ? '（显示的是缓存）' : ''));
+    }
+  }
+
+  async function checkGameUpdate() {
+    if (!state || gameRefreshBusy || bootTest.visible) return;
+    let fresh = null;
+    try {
+      const res = await api('/api/state');
+      fresh = res.state || null;
+    } catch (err) {
+      return;
+    }
+    const currentKey = (state.game && state.game.key) || '';
+    const nextKey = (fresh && fresh.game && fresh.game.key) || '';
+    if (!currentKey || !nextKey || nextKey === currentKey) return;
+    gameRefreshBusy = true;
+    try {
+      setState(fresh);
+      toast('检测到 Ready or Not 游戏已更新，正在刷新模组状态…', 'ok');
+      try {
+        const res = await api('/api/official-version', { refresh: true, attempts: 1 });
+        if (res && res.state) setState(res.state);
+        if (res && res.error) toast('官方版本检查失败：' + res.error, 'error');
+      } catch (err) {
+        toast('官方版本检查失败：' + err.message, 'error');
+      }
+      toast('已按新版游戏刷新模组状态', 'ok');
+    } finally {
+      gameRefreshBusy = false;
+    }
+  }
+
+  async function manualCheckOfficialVersion() {
+    const maxAttempts = 4; // 首次检查 + 3 次重试
+    let lastError = '';
+    let lastRes = null;
+    let successRes = null;
+    beginBusy('正在检查 RON 官方版本（第 1/' + maxAttempts + ' 次）…');
+    $('busySpinner').style.display = 'none';
+    setProgress(0);
+    try {
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        $('busyText').textContent = '正在检查 RON 官方版本（第 ' +
+          attempt + '/' + maxAttempts + ' 次）…';
+        let res = null;
+        try {
+          res = await api('/api/official-version', { refresh: true, attempts: 1 });
+        } catch (err) {
+          lastError = err.message || '本地接口请求失败';
+          res = null;
+        }
+        if (res) lastRes = res;
+        if (res && !res.error && res.official && res.official.version) {
+          successRes = res;
+          setProgress(1);
+          $('busyText').textContent = '检查成功：官方最新版本 v' +
+            res.official.version + '（' + (res.official.release_date || '日期未知') + '）';
+          await sleep(900);
+          break;
+        }
+        lastError = (res && res.error) || lastError || '未知错误';
+        if (attempt < maxAttempts) {
+          setProgress(attempt / maxAttempts);
+          $('busyText').textContent = '失败，正在重试（第 ' +
+            (attempt + 1) + '/' + maxAttempts + ' 次）…';
+          await sleep(900);
+        }
+      }
+      if (!successRes) {
+        setProgress(1);
+        $('busyText').textContent = '已重试 3 次，请稍后重试或检查网络';
+        await sleep(2400);
+      }
+    } catch (err) {
+      lastError = err.message || String(err);
+    } finally {
+      $('busySpinner').style.display = '';
+      endBusy();
+    }
+    if (successRes) {
+      if (successRes.state) setState(successRes.state);
+      clearOfficialError();
+      toast('官方版本已更新：v' + successRes.official.version, 'ok');
+      return;
+    }
+    if (lastRes && lastRes.state) setState(lastRes.state);
+    addOfficialError('已重试 3 次仍失败：' + lastError +
+      '。' + ((lastRes && lastRes.stale) ? '当前显示的是缓存版本。' : ''));
+    toast('官方版本检查失败，请稍后重试或检查网络', 'error');
+  }
+
+  $('gameBuild').addEventListener('click', (ev) => {
+    if (ev.target.closest('#btnOfficialRefresh')) manualCheckOfficialVersion();
+  });
+
+  async function setVersionTarget(version) {
+    try {
+      const res = await api('/api/version-target', { version: version || '' });
+      if (res.state) setState(res.state);
+      const target = res.state && res.state.game && res.state.game.target;
+      const label = (target && target.version) ? target.version : version;
+      toast(version ? ('兼容性参考版本已切换到 v' + label) : '已恢复自动使用官方最新版本', 'ok');
+    } catch (err) {
+      try { if (state) setState(state); } catch (e) { /* ignore */ }
+      await handleError(err, '切换兼容性参考版本失败');
+    }
+  }
+
+  $('gameBuild').addEventListener('change', (ev) => {
+    if (ev.target && ev.target.id === 'versionTarget') {
+      setVersionTarget(ev.target.value);
+    }
+  });
+
+  // ---------- N 网检索 ----------
+  function nexusOptionText(option) {
+    return esc(option.label || option.value || '') +
+      (option.label_en ? ' (' + esc(option.label_en) + ')' : '');
+  }
+
+  function updateNexusCategorySummary() {
+    const el = $('nexusCategorySummary');
+    if (!el) return;
+    const selected = nexusState.categories.length;
+    el.textContent = selected ? ('已选 ' + selected + ' 个分类') : '全部分类';
+  }
+
+  function renderNexusCategoryOptions() {
+    const box = $('nexusCategoryOptions');
+    if (!box) return;
+    if (!nexusOptions) {
+      box.innerHTML = '<div class="muted">正在读取分类列表…</div>';
+      updateNexusCategorySummary();
+      return;
+    }
+    const categories = nexusOptions.categories || [];
+    box.innerHTML = categories.map((option) => {
+      const value = String(option.value || '');
+      const checked = nexusState.categories.includes(value);
+      const count = nexusCategoryCounts && Object.prototype.hasOwnProperty.call(nexusCategoryCounts, value)
+        ? Number(nexusCategoryCounts[value]) || 0
+        : null;
+      const label = esc(option.label || value) +
+        (option.label_en ? ' <span class="category-en">(' + esc(option.label_en) + ')</span>' : '');
+      return '<label class="category-option">' +
+        '<input type="checkbox" value="' + esc(value) + '"' + (checked ? ' checked' : '') + '>' +
+        '<span class="category-label">' + label + '</span>' +
+        (count === null ? '' : '<span class="category-count">' + count.toLocaleString() + '</span>') +
+        '</label>';
+    }).join('');
+    updateNexusCategorySummary();
+  }
+
+  function updateNexusLanguageSummary() {
+    const el = $('nexusLanguageSummary');
+    if (!el) return;
+    const selected = nexusState.languages.length;
+    el.textContent = selected ? ('已选 ' + selected + ' 种语言') : '全部语言';
+  }
+
+  function renderNexusLanguageOptions() {
+    const box = $('nexusLanguageOptions');
+    if (!box) return;
+    if (!nexusOptions) {
+      box.innerHTML = '<div class="muted">正在读取语言列表…</div>';
+      updateNexusLanguageSummary();
+      return;
+    }
+    const languages = nexusOptions.languages || [];
+    box.innerHTML = languages.map((option) => {
+      const value = String(option.value || '');
+      const checked = nexusState.languages.includes(value);
+      const count = nexusLanguageCounts && Object.prototype.hasOwnProperty.call(nexusLanguageCounts, value)
+        ? Number(nexusLanguageCounts[value]) || 0
+        : null;
+      const label = esc(option.label || value) +
+        (option.label_en ? ' <span class="category-en">(' + esc(option.label_en) + ')</span>' : '');
+      return '<label class="category-option">' +
+        '<input type="checkbox" value="' + esc(value) + '"' + (checked ? ' checked' : '') + '>' +
+        '<span class="category-label">' + label + '</span>' +
+        (count === null ? '' : '<span class="category-count">' + count.toLocaleString() + '</span>') +
+        '</label>';
+    }).join('');
+    updateNexusLanguageSummary();
+  }
+
+  async function ensureNexusOptions() {
+    if (nexusOptions) return nexusOptions;
+    try {
+      const res = await api('/api/nexus/options', {});
+      nexusOptions = res.options || { categories: [], sorts: [], languages: [] };
+      const sortEl = $('nexusSort');
+      sortEl.innerHTML = (nexusOptions.sorts || []).map((o) =>
+        '<option value="' + esc(o.value) + '">' + nexusOptionText(o) + '</option>'
+      ).join('');
+      if (Array.from(sortEl.options).some((o) => o.value === nexusState.sort)) {
+        sortEl.value = nexusState.sort;
+      }
+      renderNexusCategoryOptions();
+      renderNexusLanguageOptions();
+    } catch (err) {
+      toast('读取 N 网筛选项失败：' + err.message, 'error');
+    }
+    return nexusOptions;
+  }
+
+  function setNexusView(view) {
+    nexusView = view === 'list' ? 'list' : 'grid';
+    const results = $('nexusResults');
+    if (results) results.classList.toggle('grid', nexusView === 'grid');
+    document.querySelectorAll('#tab-nexus .view-btn').forEach((btn) => {
+      const active = btn.dataset.view === nexusView;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    try { localStorage.setItem('ronmm_nexus_view', nexusView); } catch (e) { /* ignore */ }
+  }
+  document.querySelectorAll('#tab-nexus .view-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setNexusView(btn.dataset.view));
+  });
+  try {
+    nexusView = localStorage.getItem('ronmm_nexus_view') === 'list' ? 'list' : 'grid';
+  } catch (e) {
+    nexusView = 'grid';
+  }
+  setNexusView(nexusView);
+
+  function setInstalledView(view) {
+    installedView = view === 'grid' ? 'grid' : 'list';
+    const results = $('installedMods');
+    if (results) results.classList.toggle('grid', installedView === 'grid');
+    document.querySelectorAll('#tab-library .view-btn').forEach((btn) => {
+      const active = btn.dataset.view === installedView;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    try { localStorage.setItem('ronmm_installed_view', installedView); } catch (e) { /* ignore */ }
+  }
+  document.querySelectorAll('#tab-library .view-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setInstalledView(btn.dataset.view));
+  });
+  try {
+    installedView = localStorage.getItem('ronmm_installed_view') === 'grid' ? 'grid' : 'list';
+  } catch (e) {
+    installedView = 'list';
+  }
+  setInstalledView(installedView);
+
+  function renderNexusResults(result) {
+    lastNexusResult = result || lastNexusResult;
+    const wrap = $('nexusResults');
+    const items = (result && result.items) || [];
+    $('btnAiClassify').disabled = !items.length;
+    if (!items.length) {
+      wrap.innerHTML = '<div class="nexus-empty">没有找到模组。换一个关键词，或把排序改成“最近更新”查看全部分类。</div>';
+      return;
+    }
+    wrap.innerHTML = items.map((it) => {
+      const rel = it.page_relation || { label: '', tone: 'gray' };
+      const ai = aiClassMap[it.mod_id] || null;
+      const thumb = it.thumbnail
+        ? '<img src="' + esc(it.thumbnail) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
+        : '<span>无图</span>';
+      let summaryHtml = '<p class="nsummary">' + esc(it.summary || '（没有简介）') + '</p>';
+      if (ai && ai.summary_zh) {
+        summaryHtml = '<p class="nsummary">' + esc(ai.summary_zh) + '</p>' +
+          '<div class="nmeta">原文摘要：' + esc(it.summary || '（没有简介）') + '</div>';
+        if (ai.tags_zh && ai.tags_zh.length) {
+          summaryHtml += '<div class="ai-tags">' +
+            ai.tags_zh.map((tag) => '<span class="pill">' + esc(tag) + '</span>').join('') +
+            '</div>';
+        }
+      }
+      return '<article class="nresult">' +
+        '<div class="nthumb">' + thumb + '</div>' +
+        '<div class="nmain">' +
+          '<div class="ntop">' +
+            '<button class="nlink" data-nexus-detail="' + esc(it.mod_id) + '">' + esc(it.name || '') + '</button>' +
+            '<span class="badge tone-' + esc(rel.tone || 'gray') + '">' + esc(rel.label || '') + '</span>' +
+            (ai ? '<span class="badge tone-gray">AI：' + esc(ai.category_zh || '其它') + '</span>' : '') +
+          '</div>' +
+          '<div class="nmeta">' + esc(it.author || '未知作者') + ' · ' +
+            esc(it.category_label || it.category || '—') +
+            (it.version ? ' · 版本 ' + esc(it.version) : '') +
+            ' · 更新于 ' + esc(fmtTime(it.updated_at)) +
+            ' · 下载 ' + Number(it.downloads || 0).toLocaleString() +
+            ' · 支持 ' + Number(it.endorsements || 0).toLocaleString() + '</div>' +
+          summaryHtml +
+          '<div class="nactions">' +
+            '<button class="btn small" data-nexus-detail="' + esc(it.mod_id) + '">详情 / 下载</button>' +
+            '<a href="' + esc(nexusFilesUrl(it.url)) + '" target="_blank" rel="noopener noreferrer">N 网文件页</a>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function updateNexusPager(page, total, pageSize) {
+    const hasResults = total > 0;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const pageText = hasResults ? ((page + 1) + ' / ' + totalPages) : '';
+    $('nexusCount').textContent = hasResults
+      ? ('共 ' + Number(total).toLocaleString() + ' 个结果')
+      : '没有结果';
+    $('nexusPage').textContent = pageText;
+    $('nexusPageBottom').textContent = pageText;
+    const prevDisabled = !hasResults || page <= 0;
+    const nextDisabled = !hasResults || (page + 1) * pageSize >= total;
+    $('nexusPrev').disabled = prevDisabled;
+    $('nexusPrevBottom').disabled = prevDisabled;
+    $('nexusNext').disabled = nextDisabled;
+    $('nexusNextBottom').disabled = nextDisabled;
+    $('nexusFooter').classList.toggle('hidden', !hasResults);
+  }
+
+  function disableNexusPager() {
+    $('nexusPrev').disabled = true;
+    $('nexusNext').disabled = true;
+    $('nexusPrevBottom').disabled = true;
+    $('nexusNextBottom').disabled = true;
+    $('nexusPage').textContent = '';
+    $('nexusPageBottom').textContent = '';
+    $('nexusFooter').classList.add('hidden');
+  }
+
+  async function performNexusSearch(page, opts) {
+    const silent = !!(opts && opts.silent);
+    const seq = ++nexusSearchSeq;
+    if (!nexusOptions) {
+      await ensureNexusOptions();
+      if (seq !== nexusSearchSeq) return;
+    }
+    const query = $('nexusQuery').value.trim();
+    const sort = $('nexusSort').value || 'createdAt';
+    const pageNumber = Math.max(0, Number(page) || 0);
+    if (sort !== 'random' || pageNumber === 0) nexusState.sortSeed = null;
+    nexusState.query = query;
+    nexusState.sort = sort;
+    nexusState.page = pageNumber;
+    const payload = {
+      query,
+      sort,
+      categories: nexusState.categories.slice(),
+      languages: nexusState.languages.slice(),
+      chinese_only: !!nexusState.chineseOnly,
+      page: pageNumber,
+    };
+    if (sort === 'random' && nexusState.sortSeed != null) {
+      payload.seed = nexusState.sortSeed;
+    }
+    if (!silent) beginBusy('正在检索 N 网…');
+    else $('nexusHint').textContent = '正在检索 N 网…';
+    let res = null;
+    try {
+      res = await api('/api/nexus/search', payload);
+    } catch (err) {
+      if (seq !== nexusSearchSeq) {
+        if (!silent) endBusy();
+        return;
+      }
+      if (!silent) endBusy();
+      lastNexusResult = null;
+      aiClassMap = {};
+      $('btnAiClassify').disabled = true;
+      $('nexusResults').innerHTML = '<div class="nexus-empty">检索失败：' + esc(err.message) + '</div>';
+      $('nexusCount').textContent = '检索失败';
+      disableNexusPager();
+      if (silent) {
+        $('nexusHint').textContent = '检索失败；请检查网络后重试。';
+        toast('N 网检索失败：' + err.message, 'error');
+      } else {
+        await handleError(err, 'N 网检索失败');
+      }
+      return;
+    }
+    if (seq !== nexusSearchSeq) {
+      if (!silent) endBusy();
+      return;
+    }
+    if (!silent) endBusy();
+    nexusState.searched = true;
+    nexusState.total = res.result.total || 0;
+    nexusState.pageSize = res.result.page_size || 20;
+    if (sort === 'random' && res.result.seed != null) {
+      nexusState.sortSeed = res.result.seed;
+    }
+    aiClassMap = {};
+    lastNexusResult = res.result;
+    if (Array.isArray(res.result.category_counts) && res.result.category_counts.length) {
+      const counts = {};
+      res.result.category_counts.forEach((item) => {
+        if (item && item.value) counts[String(item.value)] = Number(item.count) || 0;
+      });
+      nexusCategoryCounts = counts;
+    } else {
+      nexusCategoryCounts = null;
+    }
+    if (Array.isArray(res.result.language_counts) && res.result.language_counts.length) {
+      const counts = {};
+      res.result.language_counts.forEach((item) => {
+        if (item && item.value) counts[String(item.value)] = Number(item.count) || 0;
+      });
+      nexusLanguageCounts = counts;
+    } else {
+      nexusLanguageCounts = null;
+    }
+    renderNexusCategoryOptions();
+    renderNexusLanguageOptions();
+    renderNexusResults(res.result);
+    updateNexusPager(res.result.page, nexusState.total, nexusState.pageSize);
+    if (nexusOptions) {
+      const sortInfo = (nexusOptions.sorts || []).find((s) => s.value === sort);
+      $('nexusHint').textContent = '结果按“' + (sortInfo ? sortInfo.label : sort) +
+        '”排序。卡片上的“页面较新 / 旧于参考版本”只比较模组页更新时间；打开详情才会核对最新文件时间。' +
+        (nexusState.chineseOnly ? ' 已启用“描述含中文”近似筛选，不能保证覆盖所有中文描述。' : '');
+    }
+  }
+
+  $('btnNexusSearch').addEventListener('click', () => performNexusSearch(0));
+  $('nexusQuery').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      performNexusSearch(0);
+    }
+  });
+  $('nexusSort').addEventListener('change', () => {
+    if (nexusState.searched) performNexusSearch(0);
+  });
+  function scheduleNexusFilterSearch() {
+    clearTimeout(nexusFilterTimer);
+    nexusFilterTimer = setTimeout(() => performNexusSearch(0, { silent: true }), 320);
+  }
+  $('nexusCategoryToggle').addEventListener('click', () => {
+    const panel = $('nexusCategoryPanel');
+    const isOpen = panel.classList.toggle('hidden') === false;
+    $('nexusCategoryToggle').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  $('nexusCategoryOptions').addEventListener('change', (ev) => {
+    if (!ev.target || !ev.target.matches('input[type="checkbox"]')) return;
+    nexusState.categories = Array.from(
+      $('nexusCategoryOptions').querySelectorAll('input[type="checkbox"]:checked')
+    ).map((input) => input.value);
+    updateNexusCategorySummary();
+    scheduleNexusFilterSearch();
+  });
+  $('nexusCategoryClear').addEventListener('click', () => {
+    if (!nexusState.categories.length) return;
+    nexusState.categories = [];
+    renderNexusCategoryOptions();
+    scheduleNexusFilterSearch();
+  });
+  $('nexusLanguageToggle').addEventListener('click', () => {
+    const panel = $('nexusLanguagePanel');
+    const isOpen = panel.classList.toggle('hidden') === false;
+    $('nexusLanguageToggle').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  $('nexusLanguageOptions').addEventListener('change', (ev) => {
+    if (!ev.target || !ev.target.matches('input[type="checkbox"]')) return;
+    nexusState.languages = Array.from(
+      $('nexusLanguageOptions').querySelectorAll('input[type="checkbox"]:checked')
+    ).map((input) => input.value);
+    updateNexusLanguageSummary();
+    scheduleNexusFilterSearch();
+  });
+  $('nexusLanguageClear').addEventListener('click', () => {
+    if (!nexusState.languages.length) return;
+    nexusState.languages = [];
+    renderNexusLanguageOptions();
+    scheduleNexusFilterSearch();
+  });
+  $('nexusChineseOnly').addEventListener('change', (ev) => {
+    nexusState.chineseOnly = !!ev.target.checked;
+    scheduleNexusFilterSearch();
+  });
+  function goNexusPage(delta) {
+    const next = nexusState.page + delta;
+    if (next < 0) return;
+    performNexusSearch(next);
+  }
+  ['nexusPrev', 'nexusPrevBottom'].forEach((id) => {
+    $(id).addEventListener('click', () => goNexusPage(-1));
+  });
+  ['nexusNext', 'nexusNextBottom'].forEach((id) => {
+    $(id).addEventListener('click', () => goNexusPage(1));
+  });
+  $('nexusResults').addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-nexus-detail]');
+    if (el) openNexusDetail(Number(el.dataset.nexusDetail));
+  });
+
+  $('btnAiClassify').addEventListener('click', async () => {
+    if (!lastNexusResult || !(lastNexusResult.items || []).length) return;
+    const items = lastNexusResult.items.slice(0, 20).map((it) => ({
+      mod_id: it.mod_id,
+      name: it.name,
+      category: it.category,
+      summary: it.summary,
+    }));
+    beginBusy('AI 正在给当前结果分类…');
+    let res = null;
+    try {
+      res = await api('/api/ai/classify', { items });
+    } catch (err) {
+      endBusy();
+      await handleError(err, 'AI 分类失败');
+      return;
+    }
+    endBusy();
+    (res.items || []).forEach((item) => {
+      aiClassMap[item.mod_id] = item;
+    });
+    if (lastNexusResult) renderNexusResults(lastNexusResult);
+    toast('AI 分类完成：' + (res.items || []).length + ' 个模组', 'ok');
+  });
+
+  function renderAiPicks(data) {
+    const wrap = $('aiFindResult');
+    const picks = data.picks || [];
+    let html = '<div class="notice">' +
+      '<div class="plan-stats"><span class="pill">AI 推荐</span>' +
+      (data.queries || []).map((q) => '<span class="pill">' + esc(q) + '</span>').join('') +
+      '</div>' +
+      (data.plan ? '<div class="hint">' + esc(data.plan) + '</div>' : '') +
+      (data.notes ? '<div class="ai-reason">' + esc(data.notes) + '</div>' : '') +
+      (data.fallback ? '<div class="hint">AI 没有给出有效选择，已回退为搜索结果顺序，请人工确认。</div>' : '') +
+      '<div class="hint">从 ' + Number(data.candidate_count || 0) +
+      ' 个真实 N 网候选中挑选；点击“详情 / 下载”可以核对时间与文件。</div></div>';
+    if (!picks.length) {
+      wrap.innerHTML = html + '<div class="nexus-empty">AI 没有给出有效的模组精选。</div>';
+      wrap.classList.remove('hidden');
+      return;
+    }
+    html += picks.map((it) => {
+      const rel = it.page_relation || { label: '', tone: 'gray' };
+      const thumb = it.thumbnail
+        ? '<img src="' + esc(it.thumbnail) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
+        : '<span>无图</span>';
+      return '<article class="nresult">' +
+        '<div class="nthumb">' + thumb + '</div>' +
+        '<div class="nmain">' +
+          '<div class="ntop">' +
+            '<button class="nlink" data-nexus-detail="' + esc(it.mod_id) + '">' + esc(it.name || '') + '</button>' +
+            '<span class="badge tone-gray">AI：' + esc(it.ai_category_zh || '其它') + '</span>' +
+            '<span class="badge tone-' + esc(rel.tone || 'gray') + '">' + esc(rel.label || '') + '</span>' +
+          '</div>' +
+          '<div class="nmeta">' + esc(it.author || '未知作者') + ' · ' +
+            esc(it.category_label || it.category || '—') +
+            (it.version ? ' · 版本 ' + esc(it.version) : '') +
+            ' · 更新于 ' + esc(fmtTime(it.updated_at)) +
+            ' · 下载 ' + Number(it.downloads || 0).toLocaleString() + '</div>' +
+          (it.ai_reason ? '<div class="ai-reason">推荐理由：' + esc(it.ai_reason) + '</div>' : '') +
+          (it.ai_summary_zh
+            ? '<p class="nsummary">' + esc(it.ai_summary_zh) + '</p>'
+            : '<p class="nsummary">' + esc(it.summary || '（没有简介）') + '</p>') +
+          '<div class="nactions">' +
+            '<button class="btn small" data-nexus-detail="' + esc(it.mod_id) + '">详情 / 下载</button>' +
+            '<a href="' + esc(nexusFilesUrl(it.url)) + '" target="_blank" rel="noopener noreferrer">N 网文件页</a>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    wrap.innerHTML = html;
+    wrap.classList.remove('hidden');
+  }
+
+  async function aiFindMods() {
+    const prompt = $('aiFindPrompt').value.trim();
+    if (!prompt) {
+      toast('请先描述你想要什么模组', 'error');
+      return;
+    }
+    beginBusy('AI 正在分析需求并检索 N 网…');
+    let data = null;
+    try {
+      data = await api('/api/ai/find', { prompt });
+    } catch (err) {
+      endBusy();
+      await handleError(err, 'AI 找模组失败');
+      return;
+    }
+    endBusy();
+    renderAiPicks(data);
+  }
+
+  $('btnAiFind').addEventListener('click', aiFindMods);
+  $('aiFindPrompt').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      aiFindMods();
+    }
+  });
+  $('aiFindResult').addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-nexus-detail]');
+    if (el) openNexusDetail(Number(el.dataset.nexusDetail));
+  });
+
+  async function openNexusDetail(modId) {
+    beginBusy('正在读取 N 网模组详情…');
+    let res = null;
+    try {
+      res = await api('/api/nexus/detail', { mod_id: Number(modId) });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '读取模组详情失败');
+      return;
+    }
+    endBusy();
+    if (!settings) {
+      try { await loadSettings(); } catch (e) { /* ignore */ }
+    }
+    const aiCfg = (settings && settings.ai) || {};
+    if (!res.translation && aiCfg.configured && aiCfg.auto_translate) {
+      try {
+        const tr = await requestTranslation(modId, false);
+        if (tr) res.translation = tr;
+      } catch (err) {
+        toast('自动翻译失败：' + err.message, 'error');
+      }
+    }
+    await showNexusDetailModal(res);
+  }
+
+  async function requestTranslation(modId, refresh) {
+    beginBusy('AI 正在翻译描述（较长时可能分多段，请稍候）…');
+    let data = null;
+    try {
+      data = await api('/api/nexus/translate', {
+        mod_id: Number(modId),
+        refresh: !!refresh,
+      });
+    } catch (err) {
+      endBusy();
+      throw err;
+    }
+    endBusy();
+    return data.translation || null;
+  }
+
+  function nexusFilesUrl(url) {
+    if (!url) return '';
+    try {
+      const u = new URL(url, 'https://www.nexusmods.com');
+      u.searchParams.set('tab', 'files');
+      return u.toString();
+    } catch (e) {
+      return url;
+    }
+  }
+
+  function nexusFileRow(f, isPremium, modId) {
+    return '<div class="nfile">' +
+      '<div class="nfile-main">' +
+        '<div class="nfile-name">' + esc(f.name || f.uri || ('文件 #' + f.file_id)) + '</div>' +
+        '<div class="nfile-meta">' + esc(f.category_label || f.category || '文件') +
+          ' · 版本 ' + esc(f.version || '?') +
+          ' · 上传 ' + esc(fmtUnix(f.uploaded_at, true)) +
+          ' · ' + fmtSize(f.size) + (f.primary ? ' · 主文件' : '') + '</div>' +
+      '</div>' +
+      '<div class="nfile-actions">' +
+        (isPremium
+          ? '<button class="btn small primary" data-nexus-action="download" data-mod-id="' + esc(modId) +
+            '" data-file-id="' + esc(f.file_id) + '">自动下载</button>'
+          : '') +
+        '<button class="btn small" data-nexus-action="import" data-mod-id="' + esc(modId) +
+          '" data-file-id="' + esc(f.file_id) + '">导入已下载文件…</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function nexusDownloadGuide(isPremium, account, nxm, filesUrl) {
+    if (isPremium) {
+      return '<div class="dl-box">' +
+        '<div class="dl-box-head"><strong>下载</strong><span class="badge on">Premium</span></div>' +
+        '<p>你的账号已验证为 Premium，可以直接在下方文件列表点“自动下载”。</p>' +
+        '<p class="dl-note">自动下载后会弹出安装确认；也可以打开 N 网文件页手动下载。</p>' +
+        (filesUrl
+          ? '<div class="dl-actions"><a class="btn small btn-link" href="' + esc(filesUrl) +
+            '" target="_blank" rel="noopener noreferrer">打开 N 网文件页</a></div>'
+          : '') +
+        '</div>';
+    }
+    const badge = account ? '免费账号' : '未验证 Premium';
+    let note;
+    if (nxm && nxm.ours) {
+      note = 'nxm 处理器已启用：在 N 网点击“Mod Manager Download”会自动回到本工具。';
+    } else if (nxm && nxm.by_other) {
+      note = 'nxm 链接目前由其他程序处理；想要自动回传，可在“设置”里改由本工具处理。';
+    } else {
+      note = '想要自动回传：需要在“设置”里启用 nxm 处理器；否则请用 “Manual Download” 下载后回到这里导入。';
+    }
+    return '<div class="dl-box">' +
+      '<div class="dl-box-head"><strong>下载</strong><span class="badge off">' + esc(badge) + '</span></div>' +
+      '<p>免费账号不能用工具里的“自动下载”按钮，但可以用 N 网页面的 nxm 链接下载：</p>' +
+      '<ol class="dl-steps">' +
+        '<li>打开 N 网文件页。</li>' +
+        '<li>在需要的文件上点 “Mod Manager Download”（需已填 API Key 并开启 nxm 处理器）。</li>' +
+        '<li>如果改用 “Manual Download”，下载后回到这里点 “导入已下载文件…”。</li>' +
+      '</ol>' +
+      '<div class="dl-actions">' +
+        (filesUrl
+          ? '<a class="btn small primary btn-link" href="' + esc(filesUrl) +
+            '" target="_blank" rel="noopener noreferrer">打开 N 网文件页</a>'
+          : '') +
+      '</div>' +
+      '<p class="dl-note">' + esc(note) + '</p>' +
+      (!account ? '<p class="dl-note">如果已开通 Premium，请先在“设置”里验证 Nexus API key；验证后这里会直接出现“自动下载”。</p>' : '') +
+      '</div>';
+  }
+
+  async function showNexusDetailModal(payload) {
+    if (!settings) {
+      try { await loadSettings(); } catch (e) { /* ignore */ }
+    }
+    const d = payload.detail || {};
+    const game = payload.game || {};
+    const timing = payload.timing || {};
+    const translation = payload.translation || null;
+    const account = (settings && settings.account) || null;
+    const aiConfigured = !!(settings && settings.ai && settings.ai.configured);
+    const isPremium = !!(account && account.is_premium);
+    const nxm = (settings && settings.nxm) || {};
+    const installed = ((state && state.mods) || []).find((m) =>
+      m.nexus && Number(m.nexus.mod_id) === Number(d.mod_id)
+    );
+    const filesUrl = nexusFilesUrl(d.url);
+    let html = '';
+    html += '<div class="plan-stats">' +
+      '<span class="pill">' + esc(d.category_label || d.category || '—') + '</span>' +
+      '<span class="pill">v' + esc(d.version || '?') + '</span>' +
+      '<span class="badge tone-' + esc(timing.tone || 'gray') + '">' + esc(timing.label || '无法核对') + '</span>' +
+      (installed ? '<span class="pill">已在本工具中' + (installed.enabled ? '（已启用）' : '（已禁用）') + '</span>' : '') +
+      '</div>';
+    html += '<p class="hint">作者：' + esc(d.author || '未知') +
+      ' · 页面更新：' + esc(fmtTime(d.updated_at)) +
+      ' · 最新文件：' + esc(fmtUnix(d.latest_file_ts)) +
+      ' · 游戏版本：' + esc(gameText(game)) + '</p>';
+    html += nexusDownloadGuide(isPremium, account, nxm, filesUrl);
+    const files = d.files || [];
+    html += '<h4>文件（' + files.length + '）</h4>';
+    if (!files.length) {
+      html += '<p class="hint">N 网没有返回文件列表。</p>';
+    } else {
+      const shown = files.slice(0, 12);
+      const rest = files.slice(12, 250);
+      html += '<div>' + shown.map((f) => nexusFileRow(f, isPremium, d.mod_id)).join('') + '</div>';
+      if (rest.length) {
+        html += '<details><summary class="hint">显示其余 ' + rest.length + ' 个文件</summary><div>' +
+          rest.map((f) => nexusFileRow(f, isPremium, d.mod_id)).join('') + '</div></details>';
+      }
+      if (files.length > 250) {
+        html += '<p class="hint">只显示前 250 个文件，其余请到 N 网文件页查看。</p>';
+      }
+    }
+    html += '<p class="hint">请选择和实际下载一致的文件行再导入，否则关联的版本 / 兼容性信息会不准。</p>';
+    if (translation && translation.summary_zh) {
+      html += '<p><span class="pill">AI 中文简介</span> ' + esc(translation.summary_zh) + '</p>';
+    } else if (d.summary) {
+      html += '<p>' + esc(d.summary) + '</p>';
+    }
+    if (translation) {
+      html += '<h4>模组描述（AI 中文）</h4>';
+      html += '<p class="hint">由 ' + esc(translation.provider || 'AI') + ' / ' +
+        esc(translation.model || '') + ' 翻译于 ' + esc(fmtTime(translation.translated_at)) +
+        ' · <button class="btn small" data-nexus-action="translate" data-mod-id="' +
+        esc(d.mod_id) + '" data-refresh="1">重新翻译</button></p>';
+      html += '<div class="desc-wrap"><div class="desc-text">' +
+        esc(translation.description_zh || '（没有描述）') + '</div></div>';
+      html += '<details><summary class="hint">查看 N 网英文原文</summary>' +
+        '<div class="desc-wrap"><div class="desc-text">' +
+        esc(d.description_text || '（没有描述）') + '</div></div></details>';
+    } else {
+      html += '<h4>模组描述（N 网原文）</h4>';
+      html += '<p class="hint">' +
+        (aiConfigured
+          ? '可以用 AI 自动翻译成简体中文。'
+          : 'AI 未配置；在“设置”里配置 DeepSeek 或 OpenAI 格式的接口后可以翻译。') +
+        ' <button class="btn small" data-nexus-action="translate" data-mod-id="' +
+        esc(d.mod_id) + '">AI 汉化描述</button></p>';
+      html += '<div class="desc-wrap"><div class="desc-text">' +
+        esc(d.description_text || '（没有描述）') + '</div></div>';
+    }
+    html += '<details class="compat-details"><summary class="hint">兼容性判断依据</summary>' +
+      (timing.reasons && timing.reasons.length
+        ? '<ul class="reason-list">' + timing.reasons.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>'
+        : '') +
+      '<p class="hint">时间判断只能筛掉过旧的模组，不能证明兼容；安装后在“已安装模组”里点该模组的“核对”，可以再做一次启动实测。</p>' +
+      '</details>';
+    html += '<details class="dl-advanced"><summary class="hint">高级：手动粘贴 nxm:// 链接</summary>' +
+      '<p class="hint">已启用 nxm 处理器时，在 N 网点击 “Mod Manager Download” 会自动回到本工具；也可以把 N 网生成的 nxm 链接粘贴到这里：</p>' +
+      '<div class="dir-row">' +
+        '<input id="nxmLinkInput" class="input" type="text" spellcheck="false" autocomplete="off" placeholder="nxm://readyornot/mods/.../files/...?key=...&expires=...">' +
+        '<button class="btn small" data-nexus-action="apply-nxm">处理链接</button>' +
+      '</div>' +
+      '</details>';
+    await showModal({
+      title: 'N 网模组 — ' + (d.name || ''),
+      bodyHtml: html,
+      buttons: [{ label: '关闭', value: true, kind: 'ghost' }],
+      wrapClass: 'nexus-detail-modal',
+    });
+  }
+
+  function closeParentModal(el) {
+    const wrap = el.closest('.modal-backdrop');
+    if (!wrap) return;
+    const btn = wrap.querySelector('.modal-close');
+    if (btn) btn.click();
+  }
+
+  // ---------- 安装计划 / 下载 ----------
+  async function confirmPlanFlow(planId, plan) {
+    const ok = await showModal({
+      title: '确认安装模组',
+      bodyHtml: planBody(plan),
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '确认安装', value: true, kind: 'primary' },
+      ],
+    });
+    if (!ok) {
+      try { await api('/api/cancel', { plan_id: planId }); } catch (e) { /* ignore */ }
+      toast('已取消安装：' + (plan.name || ''), 'ok');
+      return;
+    }
+    beginBusy('正在安装 ' + (plan.name || ''));
+    try {
+      const result = await api('/api/confirm', { plan_id: planId });
+      setState(result.state);
+      toast('已安装：' + result.name, 'ok');
+    } catch (err) {
+      endBusy();
+      await handleError(err, '安装失败');
+      try {
+        const fresh = await api('/api/state');
+        setState(fresh.state);
+      } catch (e) { /* ignore */ }
+      return;
+    }
+    endBusy();
+  }
+
+  async function uploadNexusFile(file, target) {
+    beginBusy('正在上传并分析 ' + file.name + '…');
+    let res = null;
+    let data = null;
+    try {
+      const query = 'name=' + encodeURIComponent(file.name) +
+        '&mod_id=' + encodeURIComponent(target.modId) +
+        '&file_id=' + encodeURIComponent(target.fileId);
+      res = await fetch('/api/nexus/upload?' + query, {
+        method: 'POST',
+        headers: { 'X-Ronmm-Token': token },
+        body: file,
+      });
+      try { data = await res.json(); } catch (e) { data = null; }
+    } catch (err) {
+      endBusy();
+      await handleError(err, '上传失败');
+      return;
+    }
+    endBusy();
+    if (!res || res.status !== 200 || !data || data.ok === false) {
+      await handleError({
+        message: (data && data.error) || ('上传失败（HTTP ' + (res ? res.status : '?') + '）'),
+        data: data || {},
+      }, '无法导入模组');
+      return;
+    }
+    await confirmPlanFlow(data.plan_id, data.plan);
+  }
+
+  async function startNexusDownload(modId, fileId) {
+    beginBusy('正在从 N 网下载（文件较大时请稍等）…');
+    let data = null;
+    try {
+      data = await api('/api/nexus/download', { mod_id: Number(modId), file_id: Number(fileId) });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '下载失败');
+      return;
+    }
+    endBusy();
+    await confirmPlanFlow(data.plan_id, data.plan);
+  }
+
+  async function processNxmUrl(url) {
+    beginBusy('正在处理 nxm 下载…');
+    let data = null;
+    try {
+      data = await api('/api/nexus/nxm', { url });
+    } catch (err) {
+      endBusy();
+      await handleError(err, 'nxm 下载失败');
+      return;
+    }
+    endBusy();
+    await confirmPlanFlow(data.plan_id, data.plan);
+  }
+
+  $('modal-root').addEventListener('click', async (ev) => {
+    const closeLink = ev.target.closest('a[data-close-modal]');
+    if (closeLink) {
+      closeParentModal(closeLink);
+      return;
+    }
+    const candidateBtn = ev.target.closest('button[data-auto-link-candidate]');
+    if (candidateBtn) {
+      await linkAutoLinkCandidate(
+        candidateBtn,
+        candidateBtn.dataset.modId,
+        candidateBtn.dataset.autoLinkCandidate
+      );
+      return;
+    }
+    const btn = ev.target.closest('button[data-nexus-action]');
+    if (!btn) return;
+    const action = btn.dataset.nexusAction;
+    if (action === 'import') {
+      pendingNexusUpload = {
+        modId: Number(btn.dataset.modId),
+        fileId: Number(btn.dataset.fileId),
+      };
+      closeParentModal(btn);
+      $('nexusFileInput').value = '';
+      $('nexusFileInput').click();
+    } else if (action === 'download') {
+      closeParentModal(btn);
+      startNexusDownload(btn.dataset.modId, btn.dataset.fileId);
+    } else if (action === 'apply-nxm') {
+      const input = document.getElementById('nxmLinkInput');
+      const url = input ? input.value.trim() : '';
+      if (!url) {
+        toast('请先粘贴 nxm:// 链接', 'error');
+        return;
+      }
+      closeParentModal(btn);
+      processNxmUrl(url);
+    } else if (action === 'translate') {
+      const modId = Number(btn.dataset.modId);
+      const refresh = btn.dataset.refresh === '1';
+      closeParentModal(btn);
+      try {
+        await requestTranslation(modId, refresh);
+        await openNexusDetail(modId);
+      } catch (err) {
+        await handleError(err, 'AI 翻译失败');
+      }
+    }
+  });
+
+  $('nexusFileInput').addEventListener('change', () => {
+    const target = pendingNexusUpload;
+    pendingNexusUpload = null;
+    const files = Array.from($('nexusFileInput').files || []);
+    $('nexusFileInput').value = '';
+    if (!target || !files.length) return;
+    uploadNexusFile(files[0], target);
+  });
+
+  // ---------- 设置 ----------
+  async function loadSettings() {
+    const res = await api('/api/settings', {});
+    settings = res.settings;
+    renderSettings();
+    return settings;
+  }
+
+  function renderSettings() {
+    if (!settings) return;
+    const sourceLabel = settings.api_key_source === 'env'
+      ? '环境变量 NEXUS_API_KEY'
+      : (settings.api_key_source === 'file' ? '本地 Key 文件' : '未设置');
+    const sourceText = settings.api_key_source === 'none' ? '' : '（' + sourceLabel + '）';
+    $('apiKeyHint').innerHTML = 'Key 状态：' + esc(settings.api_key_set ? '已保存' : '未设置') +
+      esc(sourceText) +
+      (settings.api_key_set && settings.api_key_hint ? ' · ' + esc(settings.api_key_hint) : '') +
+      (settings.api_key_source === 'env' ? '。环境变量优先于本地保存的 Key。' : '.');
+    const acc = settings.account;
+    $('accountInfo').innerHTML = acc
+      ? 'N 网账号：<strong>' + esc(acc.name || '已连接') + '</strong> · ' +
+        (acc.is_premium ? 'Premium（可 API 自动下载）' : 'Free（可用 nxm 链接 / 手动下载）')
+      : '还没有验证 Key。点“验证”检查 Key 是否可用，并获取账号类型。';
+    const nxm = settings.nxm || {};
+    const checkbox = $('nxmEnabled');
+    checkbox.checked = !!nxm.ours;
+    checkbox.disabled = !nxm.supported;
+    if (!nxm.supported) {
+      $('nxmStatus').textContent = '当前系统不支持 nxm 注册（只支持 Windows）。';
+    } else if (nxm.ours) {
+      $('nxmStatus').textContent = '当前 nxm:// 由本工具处理。';
+    } else if (nxm.by_other) {
+      $('nxmStatus').textContent = '当前 nxm:// 由其他程序处理（例如 Vortex）。勾选会把处理权交给本工具。';
+    } else {
+      $('nxmStatus').textContent = '当前没有程序注册 nxm://。';
+    }
+    const dirInput = $('dataDirInput');
+    const dirHint = $('dataDirHint');
+    const canEditDir = settings.data_dir_configurable !== false;
+    if (dirInput) {
+      dirInput.disabled = !canEditDir;
+      if (document.activeElement !== dirInput) {
+        dirInput.value = settings.data_dir_next || settings.data_dir || '';
+      }
+    }
+    const browseDirBtn = $('btnBrowseDataDir');
+    const applyDirBtn = $('btnApplyDataDir');
+    if (browseDirBtn) browseDirBtn.disabled = !canEditDir;
+    if (applyDirBtn) applyDirBtn.disabled = !canEditDir;
+    if (dirHint) {
+      if (!canEditDir) {
+        dirHint.textContent = '当前由环境变量 RONMM_DATA_DIR 指定，不能在界面中更改。';
+      } else if (settings.data_dir_next) {
+        dirHint.textContent = '已保存新数据目录，重启程序后生效；当前仍使用旧目录。';
+      } else {
+        dirHint.textContent = '更改后会复制现有数据到新目录；目标文件夹必须为空，重启程序后生效。';
+      }
+    }
+    $('dataDir').textContent = settings.data_dir || '—';
+    const dirNext = $('dataDirNext');
+    if (dirNext) {
+      dirNext.textContent = settings.data_dir_next
+        ? '（重启后：' + settings.data_dir_next + '）'
+        : '';
+    }
+    const settingsVersion = settings.version || '';
+    $('appVersion').textContent = settingsVersion || '—';
+    const topVersion = $('appVersionTop');
+    if (topVersion) topVersion.textContent = settingsVersion ? ('v' + settingsVersion) : 'v—';
+    const ai = settings.ai || {};
+    if (document.activeElement !== $('aiProvider')) {
+      $('aiProvider').value = ai.provider || 'deepseek';
+    }
+    if (document.activeElement !== $('aiBaseUrl')) {
+      $('aiBaseUrl').value = ai.base_url || '';
+    }
+    if (document.activeElement !== $('aiModel')) {
+      $('aiModel').value = ai.model || '';
+    }
+    $('aiAutoTranslate').checked = !!ai.auto_translate;
+    updateAiHint();
+  }
+
+  function updateAiHint() {
+    if (!settings || !settings.ai) return;
+    const ai = settings.ai;
+    const provider = $('aiProvider').value || 'deepseek';
+    const preset = (ai.presets && ai.presets[provider]) || {};
+    const info = (ai.keys && ai.keys[provider]) || {};
+    const sourceMap = { env: '环境变量', file: '本地 Key 文件', none: '未设置' };
+    let text = '当前选择：' + (preset.label || provider) +
+      ' · ' + ($('aiBaseUrl').value || preset.base_url || '') + ' / ' +
+      ($('aiModel').value || preset.model || '') +
+      ' · Key ' + (info.set ? '已保存' : '未设置') +
+      '（' + (sourceMap[info.source] || '未设置') + '）' +
+      (info.hint ? ' · ' + info.hint : '');
+    if (provider === ai.provider) {
+      text += ai.configured ? ' · 已可用' : ' · 保存 Key 后可调用';
+    } else {
+      text += ' · 需要点“保存”才会切换使用这个提供方';
+    }
+    $('aiHint').textContent = text;
+  }
+
+  function aiFormPayload(extra) {
+    const payload = {
+      provider: $('aiProvider').value,
+      base_url: $('aiBaseUrl').value.trim(),
+      model: $('aiModel').value.trim(),
+      auto_translate: $('aiAutoTranslate').checked,
+    };
+    const key = $('aiKeyInput').value.trim();
+    if (key) payload.api_key = key;
+    return Object.assign(payload, extra || {});
+  }
+
+  $('btnSaveKey').addEventListener('click', async () => {
+    const key = $('apiKeyInput').value.trim();
+    if (!key) {
+      toast('请先粘贴 API Key', 'error');
+      return;
+    }
+    beginBusy('正在保存 Key…');
+    let res = null;
+    try {
+      res = await api('/api/settings/api-key', { api_key: key });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '保存失败');
+      return;
+    }
+    endBusy();
+    settings = res.settings;
+    renderSettings();
+    $('apiKeyInput').value = '';
+    toast('API Key 已保存（只保存在本机）', 'ok');
+  });
+
+  $('btnValidateKey').addEventListener('click', async () => {
+    const typed = $('apiKeyInput').value.trim();
+    beginBusy('正在验证 N 网 Key…');
+    let res = null;
+    try {
+      if (typed) {
+        await api('/api/settings/api-key', { api_key: typed });
+        $('apiKeyInput').value = '';
+      }
+      res = await api('/api/settings/validate-key', {});
+    } catch (err) {
+      endBusy();
+      await handleError(err, '验证失败');
+      return;
+    }
+    endBusy();
+    settings = res.settings;
+    renderSettings();
+    const acc = settings.account || {};
+    toast('验证成功：' + (acc.name || '') + (acc.is_premium ? '（Premium）' : '（Free）'), 'ok');
+  });
+
+  $('btnClearKey').addEventListener('click', async () => {
+    const ok = await showModal({
+      title: '清除 N 网 API Key',
+      bodyHtml: '<p>确定要清除本机保存的 Nexus API Key 吗？清除后仍然可以检索和浏览，但不能用 nxm / API 下载。</p>',
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '清除', value: true, kind: 'danger' },
+      ],
+    });
+    if (!ok) return;
+    beginBusy('正在清除 Key…');
+    let res = null;
+    try {
+      res = await api('/api/settings/api-key', { api_key: '' });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '清除失败');
+      return;
+    }
+    endBusy();
+    settings = res.settings;
+    renderSettings();
+    toast('已清除本机保存的 Key', 'ok');
+  });
+
+  $('nxmEnabled').addEventListener('change', async () => {
+    const want = $('nxmEnabled').checked;
+    if (want && settings && settings.nxm && settings.nxm.by_other) {
+      const ok = await showModal({
+        title: '接管 nxm:// 链接',
+        bodyHtml: '<p>当前 nxm:// 由其他程序处理（例如 Vortex）。继续会把处理权交给本工具，其他管理器将不再收到 N 网的一键下载链接。</p>',
+        buttons: [
+          { label: '取消', value: false, kind: 'ghost' },
+          { label: '继续接管', value: true, kind: 'primary' },
+        ],
+      });
+      if (!ok) {
+        $('nxmEnabled').checked = false;
+        return;
+      }
+    }
+    beginBusy('正在更新 nxm 链接处理器…');
+    let res = null;
+    try {
+      res = await api('/api/settings/nxm', { enabled: want });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '设置失败');
+      return;
+    }
+    endBusy();
+    settings = res.settings;
+    renderSettings();
+    toast(want ? '已把 nxm:// 交给本工具' : '已更新 nxm:// 处理器', 'ok');
+  });
+
+  $('btnBrowseDataDir').addEventListener('click', async () => {
+    try {
+      const result = await api('/api/pick-data-dir', {});
+      if (!result.cancelled && result.path) {
+        $('dataDirInput').value = result.path;
+        $('dataDirHint').textContent = '选择好后点“更改”。目标文件夹必须为空；更改会复制现有数据。';
+      }
+    } catch (err) {
+      await handleError(err, '无法选择数据目录');
+    }
+  });
+
+  $('btnApplyDataDir').addEventListener('click', async () => {
+    if (!settings || settings.data_dir_configurable === false) return;
+    const value = ($('dataDirInput').value || '').trim();
+    if (!value) {
+      toast('请输入新的数据目录', 'error');
+      return;
+    }
+    const ok = await showModal({
+      title: '更改数据目录',
+      bodyHtml: '<p>将把当前数据目录的全部内容复制到新目录：</p>' +
+        '<p class="mono">' + esc(value) + '</p>' +
+        '<p class="hint">目标文件夹必须为空。旧目录的文件不会被删除；新目录会在下次启动程序时生效。</p>',
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '复制并保存', value: true, kind: 'primary' },
+      ],
+    });
+    if (!ok) return;
+    beginBusy('正在复制数据目录…');
+    let res = null;
+    try {
+      res = await api('/api/settings/data-dir', { path: value });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '更改数据目录失败');
+      return;
+    }
+    endBusy();
+    if (res.settings) {
+      settings = res.settings;
+      renderSettings();
+    }
+    if (res.restart_required) {
+      toast('数据目录已保存，请重启程序生效', 'ok');
+      await showModal({
+        title: '数据目录已准备好',
+        bodyHtml: '<p>当前数据已复制到：</p><p class="mono">' + esc(value) + '</p>' +
+          '<p class="hint">旧数据目录保持不变。请关闭程序窗口，然后重新运行 run.bat；新数据目录会自动生效。</p>',
+        buttons: [{ label: '知道了', value: true, kind: 'primary' }],
+      });
+    } else if (res.message) {
+      toast(res.message, 'ok');
+    }
+  });
+
+  $('aiProvider').addEventListener('change', () => {
+    if (!settings || !settings.ai) return;
+    const provider = $('aiProvider').value;
+    const preset = (settings.ai.presets && settings.ai.presets[provider]) || {};
+    $('aiBaseUrl').value = preset.base_url || '';
+    $('aiModel').value = preset.model || '';
+    updateAiHint();
+  });
+
+  $('aiModel').addEventListener('input', updateAiHint);
+
+  $('btnSaveAi').addEventListener('click', async () => {
+    beginBusy('正在保存 AI 设置…');
+    let res = null;
+    try {
+      res = await api('/api/settings/ai', aiFormPayload());
+    } catch (err) {
+      endBusy();
+      await handleError(err, '保存 AI 设置失败');
+      return;
+    }
+    endBusy();
+    settings = res.settings;
+    renderSettings();
+    $('aiKeyInput').value = '';
+    toast('AI 设置已保存', 'ok');
+  });
+
+  $('btnTestAi').addEventListener('click', async () => {
+    beginBusy('正在测试 AI 连接…');
+    let testRes = null;
+    try {
+      const saveRes = await api('/api/settings/ai', aiFormPayload());
+      settings = saveRes.settings;
+      renderSettings();
+      $('aiKeyInput').value = '';
+      testRes = await api('/api/settings/ai-test', {});
+    } catch (err) {
+      endBusy();
+      await handleError(err, 'AI 连接测试失败');
+      return;
+    }
+    endBusy();
+    if (testRes && testRes.settings) {
+      settings = testRes.settings;
+      renderSettings();
+    }
+    toast('AI 连接成功：' + ((testRes && testRes.reply) || 'OK'), 'ok');
+  });
+
+  $('btnClearAi').addEventListener('click', async () => {
+    const provider = $('aiProvider').value;
+    const label = ((settings && settings.ai && settings.ai.presets &&
+      settings.ai.presets[provider]) || {}).label || provider;
+    const ok = await showModal({
+      title: '清除 AI Key',
+      bodyHtml: '<p>清除 <strong>' + esc(label) + '</strong> 的 AI API Key 吗？其他提供方的 Key 和 Base URL / 模型设置不受影响。</p>',
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '清除', value: true, kind: 'danger' },
+      ],
+    });
+    if (!ok) return;
+    beginBusy('正在清除 AI Key…');
+    let res = null;
+    try {
+      res = await api('/api/settings/ai', aiFormPayload({ clear_key: true }));
+    } catch (err) {
+      endBusy();
+      await handleError(err, '清除 AI Key 失败');
+      return;
+    }
+    endBusy();
+    settings = res.settings;
+    renderSettings();
+    $('aiKeyInput').value = '';
+    toast('已清除 ' + label + ' 的 AI Key', 'ok');
+  });
+
+  // ---------- nxm 收件箱轮询 ----------
+  let inboxPolling = false;
+  async function pollInbox() {
+    if (inboxPolling) return;
+    inboxPolling = true;
+    try {
+      const res = await api('/api/nexus/inbox');
+      const items = res.items || [];
+      if (items.length) nxmQueue.push(...items);
+    } catch (err) {
+      /* 轮询失败不打扰用户，下个周期再试 */
+    } finally {
+      inboxPolling = false;
+    }
+    drainNxmQueue();
+  }
+
+  async function drainNxmQueue() {
+    if (nxmProcessing || !nxmQueue.length) return;
+    if (bootTest.visible) return;
+    if (busyDepth > 0) return;
+    const openModals = document.querySelectorAll('#modal-root .modal-backdrop');
+    if (openModals.length) {
+      const topModal = openModals[openModals.length - 1];
+      if (!topModal.classList.contains('nexus-detail-modal')) return;
+      const closeBtn = topModal.querySelector('.modal-close');
+      if (closeBtn) closeBtn.click();
+    }
+    nxmProcessing = true;
+    const url = nxmQueue.shift();
+    try {
+      await processNxmUrl(url);
+    } finally {
+      nxmProcessing = false;
+    }
+  }
+
+  // ---------- 联机整合包 ----------
+  async function exportModpack() {
+    const includeFiles = $('packIncludeFiles').checked;
+    const onlyEnabled = $('packOnlyEnabled').checked;
+    beginBusy('正在打包整合包（包含文件时可能需要一会儿）…');
+    let res = null;
+    try {
+      res = await api('/api/modpack/export', {
+        include_files: includeFiles,
+        only_enabled: onlyEnabled,
+        pack_name: $('packName').value.trim(),
+        notes: $('packNotes').value.trim(),
+      });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '导出整合包失败');
+      return;
+    }
+    endBusy();
+    let html = '已导出：<strong>' + esc(res.name) + '</strong>（' + fmtSize(res.size) +
+      '，' + Number(res.mod_count || 0) + ' 个模组 / ' + Number(res.file_count || 0) + ' 个文件）' +
+      '<br>路径：<span class="mono">' + esc(res.path) + '</span>';
+    if (!res.include_files) {
+      html += '<br><span class="notice">这是不含文件的清单包，只能发给队友核对列表，不能一键导入。</span>';
+    }
+    if (res.warnings && res.warnings.length) {
+      html += '<br>' + res.warnings.map((w) => '<span class="notice">' + esc(w) + '</span>').join(' ');
+    }
+    $('packExportHint').innerHTML = html;
+    toast('整合包已导出：' + res.name, 'ok');
+  }
+
+  async function openExportsFolder() {
+    try {
+      await api('/api/modpack/open-folder', {});
+    } catch (err) {
+      await handleError(err, '打开导出文件夹失败');
+    }
+  }
+
+  function packSummaryHtml(summary) {
+    const s = summary || {};
+    let html = '<div class="plan-stats"><span class="pill">' + esc(s.pack_name || '未命名整合包') + '</span>' +
+      '<span class="pill">RON build ' + esc(s.build_id || '?') + '</span>' +
+      '<span class="pill">' + Number(s.mod_count || 0) + ' 个模组 / ' +
+      Number(s.file_count || 0) + ' 个文件</span>' +
+      '<span class="pill">' + fmtSize(s.total_bytes) + '</span></div>';
+    html += '<p class="hint">导出时间：' + esc(fmtTime(s.created_at)) +
+      ' · 当前构建：Steam build ' + esc(s.current_build_id || '?') + '</p>';
+    if (s.notes) html += '<p class="hint">备注：' + esc(s.notes) + '</p>';
+    if (s.mods && s.mods.length) {
+      html += '<h4>将安装的模组</h4><div class="detail-list">' + s.mods.map((m) => {
+        const nexus = m.nexus && m.nexus.mod_id ? ' · N 网 #' + m.nexus.mod_id : '';
+        return '<div class="item"><strong>' + esc(m.name) + '</strong>' +
+          (m.enabled ? '' : ' <span class="badge tone-amber">禁用</span>') +
+          ' · ' + Number(m.file_count || 0) + ' 个文件 · ' + fmtSize(m.bytes) +
+          esc(nexus) + '</div>';
+      }).join('') + '</div>';
+    }
+    if (s.warnings && s.warnings.length) {
+      html += '<p class="hint" style="color:#9a5d08">' +
+        s.warnings.map((w) => esc(w)).join('；') + '</p>';
+    }
+    html += '<p class="hint">确认后会把这些模组一起安装；你的 RON 必须正好是 Steam build ' +
+      esc(s.build_id || '?') + '。导入不会删除你已有的模组，联机前请手动禁用其他模组。</p>';
+    return html;
+  }
+
+  async function showPackImportModal(packId, summary) {
+    const ok = await showModal({
+      title: '确认导入联机整合包',
+      bodyHtml: packSummaryHtml(summary),
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '确认导入', value: true, kind: 'primary' },
+      ],
+    });
+    if (!ok) {
+      try { await api('/api/modpack/cancel', { pack_id: packId }); } catch (e) { /* ignore */ }
+      $('packImportHint').textContent = '已取消导入。';
+      return;
+    }
+    beginBusy('正在安装整合包模组…');
+    let data = null;
+    try {
+      data = await api('/api/modpack/confirm', { pack_id: packId });
+    } catch (err) {
+      endBusy();
+      $('packImportHint').textContent = '导入失败：' + err.message;
+      await handleError(err, '导入整合包失败');
+      return;
+    }
+    endBusy();
+    setState(data.state);
+    $('packImportHint').textContent = '已导入 ' + data.installed + ' 个模组：' +
+      (data.names || []).join('、') + '。联机前请确认没有其他已启用的模组。';
+    toast('整合包导入完成：' + data.installed + ' 个模组', 'ok');
+  }
+
+  async function inspectPackFile(file) {
+    if (!file) return;
+    $('packImportHint').textContent = '正在校验 ' + file.name + ' …';
+    beginBusy('正在上传并校验整合包…');
+    let res = null;
+    let data = null;
+    try {
+      res = await fetch('/api/modpack/inspect?name=' + encodeURIComponent(file.name), {
+        method: 'POST',
+        headers: { 'X-Ronmm-Token': token },
+        body: file,
+      });
+      try { data = await res.json(); } catch (e) { data = null; }
+    } catch (err) {
+      endBusy();
+      $('packImportHint').textContent = '上传失败。';
+      await handleError(err, '上传整合包失败');
+      return;
+    }
+    endBusy();
+    if (!res || res.status !== 200 || !data || data.ok === false) {
+      $('packImportHint').textContent = '校验未通过。';
+      await handleError({
+        message: (data && data.error) || ('整合包校验失败（HTTP ' + (res ? res.status : '?') + '）'),
+        data: data || {},
+      }, '无法导入整合包');
+      return;
+    }
+    $('packImportHint').textContent = '校验通过，等待确认。';
+    await showPackImportModal(data.pack_id, data.summary);
+  }
+
+  $('btnExportPack').addEventListener('click', exportModpack);
+  $('btnOpenExports').addEventListener('click', openExportsFolder);
+
+  const packDrop = $('packDrop');
+  const packFileInput = $('packFileInput');
+  packDrop.addEventListener('click', () => packFileInput.click());
+  packDrop.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      packFileInput.click();
+    }
+  });
+  packFileInput.addEventListener('change', () => {
+    const files = Array.from(packFileInput.files || []);
+    packFileInput.value = '';
+    if (files.length) inspectPackFile(files[0]);
+  });
+  ['dragenter', 'dragover'].forEach((name) => {
+    packDrop.addEventListener(name, (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      packDrop.classList.add('drag');
+    });
+  });
+  ['dragleave', 'drop'].forEach((name) => {
+    packDrop.addEventListener(name, (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      packDrop.classList.remove('drag');
+    });
+  });
+  packDrop.addEventListener('drop', (ev) => {
+    if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+      inspectPackFile(ev.dataTransfer.files[0]);
+    }
+  });
+
+  // ---------- 兼容性核对 / 启动实测 ----------
+  function promptModal(title, label, value) {
+    return new Promise((resolve) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop';
+      wrap.innerHTML =
+        '<div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+          '<div class="modal-head"><h3>' + esc(title) + '</h3><button class="icon-btn modal-close" aria-label="关闭">×</button></div>' +
+          '<div class="modal-body"><p class="hint">' + esc(label) + '</p>' +
+            '<input id="promptInput" class="input" type="text" spellcheck="false" autocomplete="off" value="' + esc(value || '') + '"></div>' +
+          '<div class="modal-actions">' +
+            '<button class="btn ghost" data-prompt="cancel">取消</button>' +
+            '<button class="btn primary" data-prompt="ok">确定</button>' +
+          '</div>' +
+        '</div>';
+      $('modal-root').appendChild(wrap);
+      const input = wrap.querySelector('#promptInput');
+      const onKey = (ev) => { if (ev.key === 'Escape') finish(null); };
+      function finish(result) {
+        wrap.remove();
+        document.removeEventListener('keydown', onKey);
+        resolve(result);
+      }
+      document.addEventListener('keydown', onKey);
+      wrap.querySelector('.modal-close').addEventListener('click', () => finish(null));
+      wrap.querySelector('[data-prompt="cancel"]').addEventListener('click', () => finish(null));
+      wrap.querySelector('[data-prompt="ok"]').addEventListener('click', () => finish(input.value.trim() || null));
+      input.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          finish(input.value.trim() || null);
+        }
+      });
+      wrap.addEventListener('mousedown', (ev) => { if (ev.target === wrap) finish(null); });
+      setTimeout(() => input.focus(), 0);
+    });
+  }
+
+  function compatBody(payload) {
+    const m = payload.mod || {};
+    const c = payload.compat || {};
+    const h = c.heuristic || {};
+    let html = '<div class="plan-stats">' +
+      '<span class="badge tone-' + esc(c.tone || 'gray') + '">' + esc(c.label || '—') + '</span>' +
+      '<span class="pill">' + esc(gameText(payload.game)) + '</span></div>';
+    html += '<p class="hint">模组：<strong>' + esc(m.name || '') + '</strong>' + (m.enabled ? ' · 已启用' : ' · 已禁用') + '</p>';
+    if (h.label) html += '<p class="hint">时间筛选：<strong>' + esc(h.label) + '</strong></p>';
+    if (h.reasons && h.reasons.length) {
+      html += '<ul class="reason-list">' + h.reasons.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>';
+    }
+    html += '<h4>N 网关联</h4>';
+    if (m.nexus) {
+      const n = m.nexus;
+      html += '<p class="hint">mod #' + esc(n.mod_id) + '「' + esc(n.name || '') + '」' +
+        ' · 文件 #' + esc(n.file_id || '?') + ' ' + esc(n.file_name || '') +
+        ' · 文件上传 ' + esc(fmtUnix(n.file_uploaded_at)) +
+        ' · 页面更新 ' + esc(fmtTime(n.page_updated_at)) + '</p>';
+      if (n.page_url) {
+        html += '<p class="hint"><a href="' + esc(n.page_url) + '" target="_blank" rel="noopener noreferrer">打开 N 网页面</a></p>';
+      }
+    } else {
+      html += '<p class="hint">这个模组还没有关联 N 网信息。关联后可以按更新时间先筛一遍；不关联也可以直接做启动实测。</p>';
+    }
+    html += '<h4>启动实测</h4>';
+    if (c.test) {
+      const t = c.test;
+      const resultLabel = t.result === 'ok' ? '启动实测通过' : '启动实测失败';
+      html += '<p class="hint">记录：<strong>' + resultLabel + '</strong> · ' + esc(fmtTime(t.tested_at)) +
+        ' · build ' + esc(t.build_id || '—') +
+        (t.valid ? '' : ' · <span style="color:#9a5d08">已失效：' + esc(t.stale_reason || '') + '</span>') + '</p>';
+    } else {
+      html += '<p class="hint">还没有实测记录。时间筛选只能筛掉旧文件，不能证明兼容。启动实测会只启用这个模组并启动游戏；你看到主菜单后标记通过，失败就标记失败。</p>';
+    }
+    if (payload.refresh_note) html += '<p class="hint">' + esc(payload.refresh_note) + '</p>';
+    if (payload.untracked && payload.untracked.length) {
+      html += '<h4>启动实测前需要处理</h4><p class="hint">~mods 里有 ' + payload.untracked.length +
+        ' 个不归本工具管理的文件，隔离测试会受干扰：</p><div class="detail-list">' +
+        payload.untracked.slice(0, 8).map((x) => '<div class="item">' + esc(x) + '</div>').join('') +
+        '</div>';
+    }
+    html += '<p class="hint">启动实测只检查能否进到主菜单，不等于所有玩法都正常；依赖其他模组的模组在隔离测试时可能误报。</p>';
+    return html;
+  }
+
+  async function openCompatModal(modId) {
+    beginBusy('正在核对游戏构建与模组信息…');
+    let payload = null;
+    try {
+      payload = await api('/api/compat/check', { id: modId, refresh: true });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '核对失败');
+      return;
+    }
+    endBusy();
+    await showCompatModal(payload);
+  }
+
+  async function showCompatModal(payload) {
+    const c = payload.compat || {};
+    const buttons = [];
+    if (payload.mod && payload.mod.nexus) buttons.push({ label: '从 N 网刷新', value: 'refresh', kind: 'ghost' });
+    else buttons.push({ label: '关联 N 网…', value: 'associate', kind: 'ghost' });
+    buttons.push({ label: '启动实测…', value: 'test', kind: 'primary' });
+    buttons.push({ label: '关闭', value: 'close', kind: 'ghost' });
+    const choice = await showModal({
+      title: '兼容性核对 — ' + (payload.mod ? payload.mod.name : ''),
+      bodyHtml: compatBody(payload),
+      buttons,
+    });
+    if (choice === 'refresh') {
+      await openCompatModal(payload.mod.id);
+    } else if (choice === 'associate') {
+      const url = await promptModal('关联 N 网模组', '粘贴该模组的 N 网页面地址（Ready or Not）：', '');
+      if (!url) return;
+      beginBusy('正在读取 N 网模组信息…');
+      let result = null;
+      try {
+        result = await api('/api/compat/associate', { id: payload.mod.id, url });
+      } catch (err) {
+        endBusy();
+        await handleError(err, '关联失败');
+        return;
+      }
+      endBusy();
+      await showCompatModal(result);
+    } else if (choice === 'test') {
+      await beginBootTest(payload.mod.id, payload.mod.name);
+    }
+  }
+
+  async function beginBootTest(modId, modName) {
+    const ok = await showModal({
+      title: '启动实测 — ' + modName,
+      bodyHtml: '<p>这会临时<strong>只启用这个模组</strong>，禁用其他所有由本工具管理的模组，然后启动 Ready or Not。</p>' +
+        '<p class="hint">请先保存并关闭正在运行的游戏。启动后如出现安全模式提示，请选正常启动；进入主菜单后在本页标记“通过”，崩溃或卡住就标记“失败”。测试结束后请关闭游戏，本工具会自动恢复原来的模组启用状态。</p>' +
+        '<p class="hint">检测期间不要关闭本程序的窗口。~mods 里不能有未管理的文件；依赖其他模组的模组隔离测试可能误报。启动实测只检查能否进主菜单，不保证玩法都正常。</p>',
+      buttons: [
+        { label: '取消', value: false, kind: 'ghost' },
+        { label: '开始实测', value: true, kind: 'primary' },
+      ],
+    });
+    if (!ok) return;
+    beginBusy('正在准备启动实测…');
+    let res = null;
+    try {
+      res = await api('/api/compat/test/start', { id: modId });
+    } catch (err) {
+      endBusy();
+      await handleError(err, '无法开始启动实测');
+      return;
+    }
+    endBusy();
+    bootTest.visible = true;
+    bootTest.finished = false;
+    bootTest.lastResult = null;
+    bootTest.status = res.status || { active: false };
+    renderBootTest(bootTest.status);
+    $('test-overlay').classList.remove('hidden');
+    scheduleBootPoll();
+  }
+
+  function fmtElapsed(sec) {
+    sec = Math.max(0, Number(sec) || 0);
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m + ' 分 ' + String(s).padStart(2, '0') + ' 秒';
+  }
+
+  function stopBootPoll() {
+    if (bootTest.timer) {
+      clearTimeout(bootTest.timer);
+      bootTest.timer = null;
+    }
+  }
+
+  function scheduleBootPoll(delay) {
+    stopBootPoll();
+    if (!bootTest.visible || bootTest.finished) return;
+    bootTest.timer = setTimeout(pollBootStatus, delay || 1500);
+  }
+
+  function bootActionButtons(status) {
+    const phase = status.phase || '';
+    const canRestore = !!status.can_restore;
+    if (status.marked) {
+      return '<button class="btn primary" data-test-action="restore"' + (canRestore ? '' : ' disabled') + '>恢复模组状态</button>';
+    }
+    if (phase === 'launched') {
+      return '<button class="btn good" data-test-action="mark-ok">我看到了主菜单（标记通过）</button>' +
+        '<button class="btn danger" data-test-action="mark-failed">启动失败 / 崩溃（标记失败）</button>' +
+        '<button class="btn ghost" data-test-action="cancel"' + (canRestore ? '' : ' disabled') + '>取消检测并恢复</button>';
+    }
+    return '<button class="btn primary" data-test-action="restore"' + (canRestore ? '' : ' disabled') + '>恢复模组状态</button>';
+  }
+
+  function renderBootTest(status) {
+    if (!status || !status.active) {
+      if (!bootTest.visible) return;
+      const last = bootTest.status || {};
+      const isGroup = last.mode === 'group';
+      bootTest.finished = true;
+      stopBootPoll();
+      $('testSpinner').style.display = 'none';
+      $('testTitle').textContent = isGroup ? '组合启动实测已结束' : '启动实测已结束';
+      $('testPhaseBadge').className = 'badge tone-green';
+      $('testPhaseBadge').textContent = '已恢复';
+      $('testModName').textContent = isGroup
+        ? (last.mod_count ? ('组合：' + last.mod_count + ' 个模组') : '')
+        : (last.mod_name ? ('模组：' + last.mod_name) : '');
+      $('testInfo').innerHTML = '';
+      $('testCrashes').innerHTML = '';
+      $('testError').textContent = '';
+      const resultText = bootTest.lastResult
+        ? (bootTest.lastResult.result === 'ok'
+          ? (isGroup ? '结果：组合启动通过，已记录。' : '结果：启动通过，已记录。')
+          : (isGroup ? '结果：组合启动失败，已记录。' : '结果：启动失败，已记录。'))
+        : '检测已结束，原模组状态已恢复。';
+      $('testActions').innerHTML = '<div class="test-final"><h4>' + esc(resultText) + '</h4>' +
+        '<p class="hint">原来的模组启用状态已经恢复，现在可以关闭这个提示。</p>' +
+        '<button class="btn primary" data-test-action="done">完成</button></div>';
+      $('testNote').textContent = '';
+      return;
+    }
+    bootTest.status = status;
+    if (status.marked) bootTest.lastResult = status.marked;
+    const isGroup = status.mode === 'group';
+    $('testSpinner').style.display = '';
+    $('testTitle').textContent = isGroup ? '组合启动实测进行中' : '启动实测进行中';
+    $('testModName').textContent = isGroup
+      ? ('组合：' + (status.mod_count || 0) + ' 个模组')
+      : ('模组：' + (status.mod_name || ''));
+    const phaseLabels = {
+      prepared: '准备中',
+      launched: '等待进入主菜单',
+      marked: '等待关闭游戏',
+      restoring: '正在恢复模组状态',
+    };
+    const tone = status.phase === 'launched' ? 'tone-green' : 'tone-amber';
+    $('testPhaseBadge').className = 'badge ' + tone;
+    $('testPhaseBadge').textContent = phaseLabels[status.phase] || status.phase || '进行中';
+    const rows = [
+      ['游戏构建', status.build_id ? ('Steam build ' + status.build_id) : (status.game_key || '未知')],
+      ['已用时', fmtElapsed(status.elapsed_sec)],
+      ['游戏进程', status.running ? '运行中' : '未检测到'],
+      ['测试方式', isGroup ? ('组合（' + (status.mod_count || 0) + ' 个模组，不逐个隔离）') : '单个隔离'],
+    ];
+    if (status.marked) rows.push(['标记结果', status.marked.result === 'ok' ? '启动通过（主菜单）' : '启动失败']);
+    if (status.restore_error) rows.push(['恢复状态', '上次恢复失败，稍后会自动重试']);
+    $('testInfo').innerHTML = rows.map((r) =>
+      '<div class="k">' + esc(r[0]) + '</div><div class="v">' + esc(r[1]) + '</div>'
+    ).join('');
+    let extra = '';
+    if (status.crash_detected && status.crash_folders && status.crash_folders.length) {
+      extra += '<h4>检测到新的崩溃报告</h4><div class="detail-list">' +
+        status.crash_folders.map((x) => '<div class="item">' + esc(x) + '</div>').join('') + '</div>';
+    }
+    if (status.log_errors && status.log_errors.length) {
+      extra += '<h4>日志中的可疑错误（仅供参考）</h4><div class="detail-list">' +
+        status.log_errors.map((x) => '<div class="item">' + esc(x) + '</div>').join('') + '</div>';
+    }
+    $('testCrashes').innerHTML = extra;
+    $('testError').textContent = status.restore_error || '';
+    $('testActions').innerHTML = bootActionButtons(status);
+    let note = '';
+    if (status.marked) {
+      note = '结果已记录。请关闭游戏；游戏退出后本工具会自动恢复启动前的模组状态。' +
+        (isGroup ? ' 组合测试只能说明这组模组能否一起启动，不能定位具体是哪一个。' : '');
+    } else if (status.phase === 'launched') {
+      note = '请用正常模式启动 Ready or Not，进入主菜单后点“我看到了主菜单”；如果崩溃或卡住无法进入主菜单，请点“启动失败”。检测期间不要关闭本程序。';
+      if (isGroup) note += ' 这次测试的是组合，不能区分具体是哪个模组导致失败。';
+      if (!status.can_restore) note += ' 要取消检测，请先关闭游戏。';
+    } else if (status.restore_error) {
+      note = '游戏关闭后请点“恢复模组状态”重试。';
+    }
+    $('testNote').textContent = note;
+  }
+
+  async function pollBootStatus() {
+    if (!bootTest.visible || bootTest.finished || bootTest.polling) return;
+    bootTest.polling = true;
+    let status = null;
+    try {
+      const res = await api('/api/compat/test/status');
+      status = res.status || { active: false };
+    } catch (err) {
+      $('testError').textContent = '读取实测状态失败：' + err.message;
+      bootTest.polling = false;
+      scheduleBootPoll(3000);
+      return;
+    }
+    bootTest.polling = false;
+    if (status.active) {
+      renderBootTest(status);
+      scheduleBootPoll();
+    } else {
+      renderBootTest({ active: false });
+      try {
+        const fresh = await api('/api/state');
+        setState(fresh.state);
+      } catch (e) { /* ignore */ }
+    }
+  }
+
+  async function markBootTest(result) {
+    let res = null;
+    try {
+      res = await api('/api/compat/test/mark', { result });
+    } catch (err) {
+      $('testError').textContent = err.message;
+      toast('标记失败：' + err.message, 'error');
+      return;
+    }
+    bootTest.lastResult = res.result || { result };
+    if (res.status) renderBootTest(res.status);
+    scheduleBootPoll(700);
+  }
+
+  async function restoreOrCancelBoot(cancel) {
+    const path = cancel ? '/api/compat/test/cancel' : '/api/compat/test/restore';
+    let res = null;
+    try {
+      res = await api(path, {});
+    } catch (err) {
+      $('testError').textContent = err.message;
+      toast('操作失败：' + err.message, 'error');
+      return;
+    }
+    const status = res.status || { active: false };
+    if (status.active) {
+      renderBootTest(status);
+      scheduleBootPoll(1000);
+      return;
+    }
+    renderBootTest({ active: false });
+    try {
+      const fresh = await api('/api/state');
+      setState(fresh.state);
+    } catch (e) { /* ignore */ }
+  }
+
+  $('testActions').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-test-action]');
+    if (!btn) return;
+    const action = btn.dataset.testAction;
+    if (action === 'done') {
+      bootTest.visible = false;
+      $('test-overlay').classList.add('hidden');
+      bootTest.status = null;
+      bootTest.lastResult = null;
+      bootTest.finished = false;
+      stopBootPoll();
+      return;
+    }
+    if (bootTest.acting) return;
+    bootTest.acting = true;
+    try {
+      if (action === 'mark-ok') await markBootTest('ok');
+      else if (action === 'mark-failed') await markBootTest('failed');
+      else if (action === 'restore') await restoreOrCancelBoot(false);
+      else if (action === 'cancel') await restoreOrCancelBoot(true);
+    } finally {
+      bootTest.acting = false;
+    }
+  });
+
+  async function syncBootTest() {
+    try {
+      const res = await api('/api/compat/test/status');
+      const status = res.status || { active: false };
+      if (status.active) {
+        bootTest.visible = true;
+        bootTest.finished = false;
+        bootTest.lastResult = status.marked || null;
+        bootTest.status = status;
+        renderBootTest(status);
+        $('test-overlay').classList.remove('hidden');
+        scheduleBootPoll();
+      }
+    } catch (err) {
+      console.warn('读取启动实测状态失败', err);
+    }
+  }
+
+  // ---------- 启动 ----------
+  (async function init() {
+    try {
+      const result = await api('/api/state');
+      setState(result.state);
+      if (result.state && result.state.game_dir) {
+        const game = result.state.game || {};
+        const localTs = Number(game.updated_ts || 0);
+        const fetchedTs = Number(
+          (game.official && game.official.fetched_ts) || 0
+        );
+        autoCheckOfficialVersion(!!(localTs && fetchedTs && localTs > fetchedTs));
+      }
+    } catch (err) {
+      await handleError(err, '无法连接本地服务');
+    }
+    loadSettings().catch(() => {});
+    await syncBootTest();
+    setInterval(pollInbox, 2000);
+    pollInbox();
+    setInterval(checkGameUpdate, 30000);
+    window.addEventListener('focus', checkGameUpdate);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkGameUpdate();
+    });
+  })();
+})();
+</script>
+</body>
+</html>

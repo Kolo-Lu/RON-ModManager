@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.testtmp/
+.testtmp_*
+.out_*.txt
+test_output*.txt
