@@ -11,6 +11,8 @@ if not exist "%SCRIPT%" (
 set "PYEXE="
 if defined RONMM_PYTHON set "PYEXE=%RONMM_PYTHON%"
 
+if not defined PYEXE if exist "%~dp0python\python.exe" set "PYEXE=%~dp0python\python.exe"
+
 if not defined PYEXE (
   python -c "import sys" >nul 2>nul
   if not errorlevel 1 (

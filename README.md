@@ -1,6 +1,6 @@
 # RON Mod Manager
 
-只给 **Ready or Not（严阵以待）** 用的本机模组管理器（v0.8.2）。
+只给 **Ready or Not（严阵以待）** 用的本机模组管理器（v0.8.3）。
 
 > **非官方工具声明**：本项目与 Ready or Not 的开发商、发行商及其关联方没有任何隶属、赞助或背书关系。界面中使用的游戏官方素材版权归其游戏官方 / 发行商所有，来源和说明见 [NOTICE.md](NOTICE.md)。
 
@@ -114,14 +114,23 @@ AI 不能凭空编造 mod id：服务端会过滤掉候选列表之外的编号�
 - 请只把整合包用于与队友联机；不要公开重新分发模组文件。各模组作者的许可仍然适用
 - 整合包包含完整模组文件时会比较大；超过 16 GB 的包会被拒绝
 
-## 启动
+## 下载与启动
 
-1. 需要 Windows 10/11 和 Python 3.10+（只用标准库，不需要 tkinter，不需要 pip 安装依赖）。
-2. 双击 `run.bat` 或 `运行管理器.bat`；`RON模组管理器.lnk` 是带图标的快捷方式。
-3. 默认浏览器会打开管理页面；如果没有自动打开，把控制台打印的地址复制到浏览器。
-4. 保持控制台窗口开着；退出请点页面右上角“退出程序”，或直接关闭控制台。
+Release 提供三种文件，任选一种：
 
-`run.bat` / `运行管理器.bat` 会自己找 Python：`RONMM_PYTHON` → PATH 里的 `python` → `%LOCALAPPDATA%\Programs\Python\Python3*` → `%ProgramFiles%\Python3*`。也可以直接：
+| 文件 | 适合谁 | 启动方式 |
+| --- | --- | --- |
+| `RONModManager-v0.8.3.exe` | 普通玩家（推荐） | 下载后双击，不需要安装 Python |
+| `RONModManager-v0.8.3-portable.zip` | 想用文件夹形式的玩家 | 解压后双击 `运行管理器.bat`，包内自带 Python |
+| `RONModManager-v0.8.3.zip` | 打算改代码或自备 Python 的玩家 | 解压后双击 `run.bat` / `运行管理器.bat`，需要 Windows 10/11 和 Python 3.10+ |
+
+- 只使用 Python 标准库，不需要 pip 安装依赖。
+- 默认浏览器会打开管理页面；如果没有自动打开，把控制台打印的地址复制到浏览器。
+- 保持控制台窗口开着；退出请点页面右上角“退出程序”，或直接关闭控制台。
+- exe 未签名，首次运行 Windows SmartScreen 可能提示；点“更多信息 → 仍要运行”。若被安全软件拦截，可改用便携版。
+- 源码目录里的 `RON模组管理器.lnk` 是带图标的快捷方式；复制到新路径后失效时，直接运行 `运行管理器.bat`，或右键它重新创建快捷方式。
+
+`run.bat` / `运行管理器.bat` 会自己找 Python：`RONMM_PYTHON` → 同目录 `python\python.exe`（便携版） → PATH 里的 `python` → `%LOCALAPPDATA%\Programs\Python\Python3*` → `%ProgramFiles%\Python3*`。也可以直接：
 
 > 新设备运行时，复制完整文件夹（包含 `assets\`、`webui.html` 和所有 `.py` 文件）后双击 `运行管理器.bat`。快捷方式写的是创建时的路径；如果复制后快捷方式失效，直接运行 `运行管理器.bat`，或右键它重新创建快捷方式。新设备 `~mods` 里已有模组时，进入工具后点“扫描 ~mods”登记即可。
 
@@ -320,7 +329,7 @@ python test_version.py
 | `ron_boottest.py` | 启动实测状态机：隔离、启动、标记、自动恢复 |
 | `win_nxm.py` | nxm:// 注册、查询与转发 |
 | `webui.html` | 管理页面（内联 CSS/JS，无外部资源） |
-| `run.bat` | 查找 Python 并启动本地服务 |
+| `run.bat` | 优先使用内置 Python，找不到再查找系统 Python 并启动本地服务 |
 | `test_*.py` | 测试套件 |
 
 ## 分享与许可

@@ -86,7 +86,10 @@ from ron_modpack import (
     install_pack,
 )
 
-SCRIPT_DIR = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    SCRIPT_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+else:
+    SCRIPT_DIR = Path(__file__).resolve().parent
 HTML_PATH = SCRIPT_DIR / "webui.html"
 ASSETS_DIR = SCRIPT_DIR / "assets"
 ASSET_TYPES = {

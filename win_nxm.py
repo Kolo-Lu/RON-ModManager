@@ -22,6 +22,7 @@ except ImportError:  # pragma: no cover - 非 Windows
 NXM_KEY = r"Software\Classes\nxm"
 NXM_COMMAND_KEY = NXM_KEY + r"\shell\open\command"
 SCRIPT_PATH = Path(__file__).resolve().with_name("ron_mod_web.py")
+FROZEN = bool(getattr(sys, "frozen", False))
 
 
 def _pythonw_executable() -> Path:
@@ -33,7 +34,11 @@ def _pythonw_executable() -> Path:
 
 
 def nxm_command() -> str:
-    return f'"{_pythonw_executable()}" "{SCRIPT_PATH}" --nxm "%1"'
+    if FROZEN:
+        target = f'"{Path(sys.executable)}"'
+    else:
+        target = f'"{_pythonw_executable()}" "{SCRIPT_PATH}"'
+    return f'{target} --nxm "%1" --ronmm'
 
 
 def current_command() -> str:
@@ -49,7 +54,7 @@ def current_command() -> str:
 
 def is_ours(command: str) -> bool:
     text = (command or "").casefold()
-    return "ron_mod_web.py" in text and "--nxm" in text
+    return "--nxm" in text and ("--ronmm" in text or "ron_mod_web.py" in text)
 
 
 def nxm_status() -> dict:

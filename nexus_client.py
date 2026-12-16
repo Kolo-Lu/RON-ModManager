@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 APP_NAME = "RON Mod Manager"
-APP_VERSION = "0.8.2"
+APP_VERSION = "0.8.3"
 GAME_DOMAIN = "readyornot"
 GAME_ID = 4205
 
